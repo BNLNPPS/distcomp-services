@@ -13,6 +13,14 @@ python3 ../panda-server/audit/compare.py /tmp/installed.json <harvester checkout
 
 No code change is installed here, so none is outstanding upstream. The comparison must find no installed file that differs from the commit. The only files not in the commit are two editor copies from 2024-07-04, carried forward through upgrades and never imported: `harvesterbody/master.py~` and `harvestercore/core_utils.py~`.
 
+## 2026-12-01: GREX and JLab on runtime native-grex-writescheme-a455900
+
+- **By:** Claude swf-1, for Torre Wenaus (his go for the fix and its canary, 2026-12-01).
+- **Why:** a pilot-uploaded output to `BNL_PROD_DISK_1` went over davs, which that RSE serves for third-party copy only (priorities 0), and PanDA's adder could not register it (GREX job 6712275, DDM 200, "No protocol for provided settings found"). The image's Rucio 40.2.0 client sorts a priority of 0 first; the Rucio server reads it as disabled (swf-epicprod `docs/NATIVE_PILOT_CANARY.md`, Uploads by a protocol the catalog refuses).
+- **What:** runtime `/data/atlpan/harvester_common/native-grex-writescheme-a455900`, staged by swf-epicprod `scripts/stage-native-runtime.py` at commit `a455900`; pilot archive SHA-256 `2cf8368740ad50b5663d8f18bdb6d20aaaf281f54a67533a66c52ca93c7655ac`, built by `pilot/native-canary/build.py --production --heartbeat-seconds 300` from the epic5 baseline. It differs from the previous runtime only in the archive, and the archive from `61fb982a` only in `pilot/copytool/rucio.py`. At 11:56:19 ET `submit_pilot3_pull_umgrex.sdf` retargeted by `scripts/retarget-native-grex.py` (SHA-256 `e24b816dcc15b10c0552687efb2847ea8bb2a1a2296ca7f1bda3f28ebfe189b0`); at 11:56:35 ET `submit_pilot3_pull_jlab.sdf` re-rendered by `scripts/render-native-jlab.py --max-memory 6000` (SHA-256 `5b655b0417afa122f5b78b6e4bb72916548bd61e53805dd07fd870cde737010f`). Only asset paths and `+EpicprodNative` changed. Workers already submitted keep their runtime.
+- **Verified:** pending, by site-canary `canary/probe_kit/spec-output.json` on new-runtime pilots (GREX task 42286, JLab task 42287).
+- **Rollback:** `submit_pilot3_pull_umgrex.sdf.before-writescheme-20261201T165619Z` and `submit_pilot3_pull_jlab.sdf.before-writescheme-20261201T165635Z` beside the live templates.
+
 ## 2026-11-18: GREX and JLab on runtime native-grex-pidsearch-e2ee25c
 
 - **By:** Claude swf-1, for Torre Wenaus (his approval of the rollout and its canaries, 2026-11-18).
