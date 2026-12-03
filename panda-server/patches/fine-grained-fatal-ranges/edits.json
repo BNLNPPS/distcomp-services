@@ -1,0 +1,26 @@
+{
+ "name": "fine-grained-fatal-ranges",
+ "description": "A range a fine-grained job reports fatal was released back to ready at the job's end with every other unfinished range (check_fine_grained_processing) and dispatched again, so a range that fails every time cost its input file an attempt at each job end until the file failed (ePIC task 42271, 2026-12-03: two files of 20 failed on one 10-event range each). A fatal report on a fine-grained job now sets the range's status to fatal, and the release leaves fatal ranges with the job that reported them, so they are neither dispatched again nor counted as remaining. Inert until a payload reports fatal. Branch wenaus/panda-server fine-grained-fatal-ranges.",
+ "edits": {
+  "pandaserver/taskbuffer/db_proxy_mods/task_event_module.py": [
+   [
+    "                elif eventStatus == \"fatal\":\n                    intEventStatus = EventServiceUtils.ST_failed\n                    isFatal = True\n",
+    "                elif eventStatus == \"fatal\":\n                    # a fine-grained range has no attempt count to exhaust: fatal is its own status,\n                    # which check_fine_grained_processing does not release\n                    intEventStatus = EventServiceUtils.ST_fatal if version == 2 else EventServiceUtils.ST_failed\n                    isFatal = True\n"
+   ]
+  ],
+  "pandaserver/taskbuffer/db_proxy_mods/job_complex_module.py": [
+   [
+    "            sqlW += \"WHERE jediTaskID=:jediTaskID AND PandaID=:PandaID AND status<>:eventStatus \"\n",
+    "            sqlW += \"WHERE jediTaskID=:jediTaskID AND PandaID=:PandaID AND status NOT IN (:eventStatus,:esFatal) \"\n"
+   ],
+   [
+    "                \":eventStatus\": EventServiceUtils.ST_finished,\n                \":newEventStatus\": EventServiceUtils.ST_ready,\n            }\n            self.cur.execute(sqlW + comment, varMap)\n",
+    "                \":eventStatus\": EventServiceUtils.ST_finished,\n                \":esFatal\": EventServiceUtils.ST_fatal,\n                \":newEventStatus\": EventServiceUtils.ST_ready,\n            }\n            self.cur.execute(sqlW + comment, varMap)\n"
+   ]
+  ]
+ },
+ "restart": [
+  "panda_httpd",
+  "panda_daemon"
+ ]
+}

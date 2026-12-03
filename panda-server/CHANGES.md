@@ -2,6 +2,54 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
+## 2026-12-03: a fine-grained range reported fatal is not released again (a local patch, on Torre's word)
+
+- By: Claude swf-1, on Torre's word (2026-12-03: "3 local patch. we upstream
+  it later if ok."). PanDA operations at BNL is this team (Torre,
+  2026-10-31), so this record is the notice of UPGRADE.md.
+- Why: `check_fine_grained_processing` returns every range of an ending
+  fine-grained job that is not finished to ready, so a range that fails
+  every time is dispatched again, and each job end with the file
+  incomplete raises the file's attempt number. In ePIC task 42271 two of 20
+  input files failed at their tenth attempt, each on one 10-event range (an
+  npsim crash, an EICrecon hang), with every other event of both files
+  done. A fatal report did not help: it marks a failed range with
+  attempt number 1, and fine-grained ranges are always at attempt 1.
+- Changed ([patches/fine-grained-fatal-ranges](patches/fine-grained-fatal-ranges/)):
+  `task_event_module.py`, a fatal report on a fine-grained job
+  (`updateEventRanges` version 2) sets the range's status to fatal (8)
+  instead of failed; `job_complex_module.py`, the release at the job's end
+  leaves fatal ranges with the job that reported them, so they are neither
+  dispatched again nor counted as remaining, and the file completes when
+  its other ranges are done. Regular Event Service is unchanged. Inert
+  until a payload reports fatal. Built by `prepare.py` from the installed
+  files; installed by `host-install.py --apply` with stamp
+  `20261203T2100Z` (record
+  `/opt/panda/fine-grained-fatal-ranges-20261203T2100Z/install.json`):
+  `task_event_module.py` SHA-256 before `0b3d67a4…`, after `933abc95…`
+  (blob `85408b54`); `job_complex_module.py` before `3624cfeb…`, after
+  `5870469f…` (blob `d576f34c`). `panda_httpd` and `panda_daemon`
+  restarted at 21:03:42-43 UTC, after canary 42327's job ended; `panda_jedi`
+  loads the change at its nightly restart.
+- Verified before the install: `audit/compare.py` named exactly the ten
+  files of UPGRADE.md's table. A focused check in the gate environment of
+  the installed commit ran `check_fine_grained_processing` from the
+  installed module and from the patched one on a recording cursor: the
+  installed release reads `status<>:eventStatus`, the patched one
+  `status NOT IN (:eventStatus,:esFatal)` with finished 3 and fatal 8, and
+  every statement's binds match its variables.
+- Verified after: five services active; `is_alive` 200; no traceback in
+  `panda_daemon_stderr.log` or `panda_server_error_log`; the 80 requests of
+  the first minutes all 200. `audit/compare.py` names the same ten files,
+  these two with their new blobs. The patched release runs at the next
+  fine-grained job end; the fatal path runs once the ePIC payload reports
+  fatal for a range that fails twice.
+- Upstream: branch `fine-grained-fatal-ranges` on wenaus/panda-server from
+  master 52d2f5d4, the same change in master's text; the pull request
+  follows its run here.
+- Rollback: `host-install.py --bundle <bundle> --stamp 20261203T2100Z
+  --rollback`, then restart `panda_httpd` and `panda_daemon`.
+
 ## 2026-11-15: host certificate back on InCommon IGTF, certbot renewal held (on Torre's word)
 
 - By: Claude swf-1, on Torre's word (2026-11-15, to reinstalling the
