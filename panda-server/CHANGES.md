@@ -16,38 +16,47 @@ Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bn
   done. A fatal report did not help: it marks a failed range with
   attempt number 1, and fine-grained ranges are always at attempt 1.
 - Changed ([patches/fine-grained-fatal-ranges](patches/fine-grained-fatal-ranges/)):
-  `task_event_module.py`, a fatal report on a fine-grained job
-  (`updateEventRanges` version 2) sets the range's status to fatal (8)
-  instead of failed; `job_complex_module.py`, the release at the job's end
+  `task_event_module.py`, a fatal report on a range of a fine-grained job
+  (the job's `eventService` 6, read with its other attributes in
+  `updateEventRanges`) sets the range's status to fatal (8) instead of
+  failed; `job_complex_module.py`, the release at the job's end
   leaves fatal ranges with the job that reported them, so they are neither
   dispatched again nor counted as remaining, and the file completes when
   its other ranges are done. Regular Event Service is unchanged. Inert
   until a payload reports fatal. Built by `prepare.py` from the installed
   files; installed by `host-install.py --apply` with stamp
-  `20261203T2100Z` (record
-  `/opt/panda/fine-grained-fatal-ranges-20261203T2100Z/install.json`):
-  `task_event_module.py` SHA-256 before `0b3d67a4…`, after `933abc95…`
-  (blob `85408b54`); `job_complex_module.py` before `3624cfeb…`, after
+  `20261203T2120Z` (record
+  `/opt/panda/fine-grained-fatal-ranges-20261203T2120Z/install.json`):
+  `task_event_module.py` SHA-256 before `0b3d67a4…`, after `3b40af10…`
+  (blob `80e04ffc`); `job_complex_module.py` before `3624cfeb…`, after
   `5870469f…` (blob `d576f34c`). `panda_httpd` and `panda_daemon`
-  restarted at 21:03:42-43 UTC, after canary 42327's job ended; `panda_jedi`
-  loads the change at its nightly restart.
+  restarted at 21:10:44-45 UTC; `panda_jedi` loads the change at its
+  nightly restart.
+- Deviation: the first install, stamp `20261203T2100Z` at 21:03 UTC (after
+  canary 42327's job ended), set the fatal status only for a report of
+  version 2. Pilots report a fine-grained job's ranges with version 0 or 1
+  (pilot3 `finegrainedprocexecutor`; the ePIC batch pilot, 1), so it never
+  applied; no fatal report reached it. It was rolled back
+  (`rollback.json` beside its install record) and replaced by the version
+  above at 21:10 UTC.
 - Verified before the install: `audit/compare.py` named exactly the ten
   files of UPGRADE.md's table. A focused check in the gate environment of
-  the installed commit ran `check_fine_grained_processing` from the
-  installed module and from the patched one on a recording cursor: the
-  installed release reads `status<>:eventStatus`, the patched one
-  `status NOT IN (:eventStatus,:esFatal)` with finished 3 and fatal 8, and
-  every statement's binds match its variables.
+  the installed commit ran the installed and patched modules on a
+  recording cursor: the installed release reads `status<>:eventStatus`,
+  the patched one `status NOT IN (:eventStatus,:esFatal)` with finished 3
+  and fatal 8; `updateEventRanges` given a version-1 fatal report writes
+  status 8 for a job with `eventService` 6 and 7 for one with 1; every
+  statement's binds match its variables.
 - Verified after: five services active; `is_alive` 200; no traceback in
-  `panda_daemon_stderr.log` or `panda_server_error_log`; the 80 requests of
-  the first minutes all 200. `audit/compare.py` names the same ten files,
+  `panda_daemon_stderr.log` or `panda_server_error_log`; the 524 requests
+  of the first minutes all 200. `audit/compare.py` names the same ten files,
   these two with their new blobs. The patched release runs at the next
   fine-grained job end; the fatal path runs once the ePIC payload reports
   fatal for a range that fails twice.
 - Upstream: branch `fine-grained-fatal-ranges` on wenaus/panda-server from
   master 52d2f5d4, the same change in master's text; the pull request
   follows its run here.
-- Rollback: `host-install.py --bundle <bundle> --stamp 20261203T2100Z
+- Rollback: `host-install.py --bundle <bundle> --stamp 20261203T2120Z
   --rollback`, then restart `panda_httpd` and `panda_daemon`.
 
 ## 2026-11-15: host certificate back on InCommon IGTF, certbot renewal held (on Torre's word)
