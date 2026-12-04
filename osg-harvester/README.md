@@ -56,7 +56,9 @@ compressed log.
 
 The installed worker-safety change ([CHANGES.md](CHANGES.md), 2026-10-25)
 keeps an HTCondor worker of unknown state past `checkTimeout`. Since
-2026-11-04 the monitor ends one whose kill is due as cancelled. A worker
+2026-12-04 the monitor ends one whose kill is due as cancelled; the
+2026-11-04 change meant to do so read the kill order from the monitor's
+stored copy of the worker, which never carries it, and never acted. A worker
 whose batch job leaves the schedd without a kill order and without the
 monitor reading its terminal record keeps its status and counts against
 the queue's worker limits.
