@@ -2,6 +2,14 @@
 
 Newest first. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
+## 2026-12-04: 431 vanished BNL_OSG_PanDA_1 workers ended as cancelled
+
+- **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-04 07:20 ET, "1 ok").
+- **Why:** Harvester counted 553 `BNL_OSG_PanDA_1` workers as `submitted` against the queue's waiting limit of 600, while the schedd held 122, so it would add only 47 pilots when OSG work resumed. The other 431, submitted from 2026-11-20, were absent from the schedd queue; its history recorded 429 as removed and held no record of 2. The 2026-11-04 change ends only a worker whose kill Harvester ordered, so these were kept. First raised by the watcher on 2026-12-03.
+- **What:** [reconcile-vanished-workers.py](reconcile-vanished-workers.py), run as `atlpan` with `--site BNL_OSG_PanDA_1 --before 2026-12-04T06:00` at 12:21 UTC.
+- **Verified:** the dry run, repeated just before the change, listed exactly the 431 and kept the 122 in the schedd queue; the run reported 431 ended, none failed. PanDA's `harvester_workers` received the cancellations through the propagator.
+- **Rollback:** none applicable; the batch jobs no longer exist.
+
 ## 2026-11-17: BNL_OSG_PanDA_1's executableFile names the direct-pilot launcher
 
 - **By:** Claude swf-9, for Torre Wenaus (2026-11-17, "change them").
