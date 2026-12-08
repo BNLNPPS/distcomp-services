@@ -2,6 +2,14 @@
 
 Newest first. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
+## 2026-12-08: BNL_OSG_PanDA_1 pilots from the epic5 build
+
+- **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-08, "make sure osg prod pilot is up to date").
+- **Why:** the OSG template still named `native-local-schedconfig-20261025T151524Z`, built from upstream 3.14.3.3, while GREX and JLab run the epic5 build and its fixes ([../pilot/CHANGES.md](../pilot/CHANGES.md)).
+- **What:** at 08:23:45 ET swf-epicprod `scripts/retarget-native-grex.py --site osg` pointed `submit_pilot2_pull_bnl_osg.sdf` at `/var/data/atlpan/harvester_common/native-osg-epic5-5524b19`, tag `osg-epic5-5524b19`. Its archive (SHA-256 `5f5eb1d6…`) is built by swf-epicprod `pilot/native-canary/build.py --production` from `pilot3-3.14.3.3-epic5.tar.gz` with the build patches of swf-epicprod `5524b19`. The heartbeat stays at 1,800 s; the launcher's changes act only under options the template does not set; the other runtime files are byte-identical to the previous runtime's. No restart: Harvester reads the template at each submission.
+- **Verified:** trial task 42412, job 7024159, on pilot `56546.0` (the new tag) at UConn, 08:31 to 08:49 ET: 20 events simulated and reconstructed, both outputs registered, the log uploaded to `EIC-XRD-LOG`, every error code zero.
+- **Rollback:** retarget to `native-local-schedconfig-20261025T151524Z`, which stays in place, or restore `submit_pilot2_pull_bnl_osg.sdf.before-epic5-5524b19-20261208T132345Z`; either changes future submissions only. Record: swf-epicprod `docs/OSG_SUBMISSION.md` (8 December 2026).
+
 ## 2026-12-04: the monitor reads a killed worker's kill order from the database
 
 - **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-04, "make the fix").
