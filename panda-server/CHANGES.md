@@ -2,6 +2,11 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
+## 2026-12-10
+
+- corrected the audience value to point to the pandaserver01.sdcc.bnl.gov (was pointing to the DOMA panda server) in the /opt/panda/etc/panda/auth/*.json files. This
+  field is not checked by panda decoder though, so just to be correct. 
+
 ## 2026-12-03: a fine-grained range reported fatal is not released again (a local patch, on Torre's word)
 
 - By: Claude swf-1, on Torre's word (2026-12-03: "3 local patch. we upstream
