@@ -2,6 +2,10 @@
 
 Newest first. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
+## 2026-12-09
+
+- upgrade of condor to an emergency security release (25.0.17), requested by OSG (otherwise access to OSG pool from this AP will be blocked). 
+
 ## 2026-12-08: BNL_OSG_PanDA_1 pilots from the epic5 build
 
 - **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-08, "make sure osg prod pilot is up to date").
