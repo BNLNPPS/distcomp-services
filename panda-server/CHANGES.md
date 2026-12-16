@@ -2,6 +2,12 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
+## 2026-12-15
+
+- changed the OAuth clients used for panda-client token authentication to be public client, as the secrets were exposed to the public before. This is fine because
+  device code flow requests users to sign-in via browser through their IdP. Files changes are the /opt/panda/etc/panda/auth/*.json files, this requires service
+  restart. 
+
 ## 2026-12-10
 
 - corrected the audience value to point to the pandaserver01.sdcc.bnl.gov (was pointing to the DOMA panda server) in the /opt/panda/etc/panda/auth/*.json files. This
