@@ -57,7 +57,7 @@ Newest first. Every change to Harvester's code goes upstream to HSF/harvester as
 Installed Harvester 0.7.5 from HSF/harvester commit `f44053ba`, under `/opt/harvester/lib/python3.11/site-packages/pandaharvester/`. The comparison of the installed package with that commit ([audit/installed_blobs.py](audit/installed_blobs.py) with [../panda-server/audit/compare.py](../panda-server/audit/compare.py)) must name exactly the files of this table; other differing files are dated backups and an editor copy.
 
 ```
-ssh ... "ssh osgsub01 'sudo -n /opt/harvester/bin/python -I -'" < audit/installed_blobs.py > /tmp/installed.json
+(echo "/opt/harvester/bin/python -I - <<'PY'"; cat audit/installed_blobs.py; echo PY) | ../bin/on_harvester.py osgsub01 > /tmp/installed.json
 python3 ../panda-server/audit/compare.py /tmp/installed.json <harvester checkout>
 ```
 

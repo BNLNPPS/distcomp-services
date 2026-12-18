@@ -11,6 +11,22 @@ Procedures and change records for the distributed computing services hosted at B
 | PanDA monitor | `pandamon01.sdcc.bnl.gov` | [panda-monitor/CHANGES.md](panda-monitor/CHANGES.md) |
 | ePIC pilot builds | the canary directory in `/cvmfs/eic.opensciencegrid.org/panda/pilot/` | [pilot/CHANGES.md](pilot/CHANGES.md) |
 
+## Commands on the harvester hosts
+
+Every command, test and log read on `pandaharvester01` and `osgsub01` goes through [`bin/on_harvester.py`](bin/on_harvester.py), which runs it as `atlpan`, the account Harvester runs under:
+
+```bash
+bin/on_harvester.py pandaharvester01 'condor_q -totals'
+bin/on_harvester.py osgsub01 < script.sh
+bin/on_harvester.py osgsub01 --root 'reason' 'systemctl status panda_harvester-uwsgi'
+```
+
+The login account's `sudo` on these hosts grants root only. An HTCondor client started by root drops to the `condor` account, cannot open Harvester's CE tokens, and reports "Failed to authenticate using SCITOKENS", the same message a fault at the site produces. `--root` takes a reason and refuses HTCondor client commands and the token directory.
+
+When a compute element fails to authenticate, read the reason from `condor_ping -debug` with `_condor_TOOL_DEBUG=D_SECURITY:2`, and run the same test against a BNL compute element as a control. "Found a SciToken to use" shows that the test opened its token; "err 10:certificate has expired" means that the host certificate of the compute element has expired.
+
+On swf-testbed, the Claude Code hook `harvester_route_guard.py` (tjconfig, `computers/common/claude-hooks/`) refuses a direct `ssh` to either host from a session.
+
 ## Conventions
 
 - A procedure document is standing and revised in place.

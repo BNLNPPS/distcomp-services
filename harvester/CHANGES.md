@@ -1,13 +1,13 @@
 # pandaharvester01 changes
 
-Newest first. `pandaharvester01.sdcc.bnl.gov` runs the Harvester that submits the pull pilots of the GREX, JLab and Compute Canada queues (swf-epicprod `docs/SCHEDCONFIG_OVERRIDES.md`, `docs/COMPUTE_CANADA.md`). Reached from swf-testbed through the SCDF gateway like pandaserver01. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
+Newest first. `pandaharvester01.sdcc.bnl.gov` runs the Harvester that submits the pull pilots of the GREX, JLab and Compute Canada queues (swf-epicprod `docs/SCHEDCONFIG_OVERRIDES.md`, `docs/COMPUTE_CANADA.md`). Commands run through `../bin/on_harvester.py` (README, Commands on the harvester hosts). Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
 ## Local changes on the host
 
 Installed Harvester 0.7.6 from HSF/harvester commit `772f1579` (the merge of HSF/harvester#316, 2026-09-21), under `/opt/harvester/lib/python3.11/site-packages/pandaharvester/`, on 2026-10-08 by its file times; the previous installation is `/opt/harvester-backup-2026-10-08`. The comparison of the installed package with that commit uses the osgsub01 audit unchanged, the installation path being the same:
 
 ```
-ssh ... "ssh pandaharvester01 'sudo -n /opt/harvester/bin/python -I -'" < ../osg-harvester/audit/installed_blobs.py > /tmp/installed.json
+(echo "/opt/harvester/bin/python -I - <<'PY'"; cat ../osg-harvester/audit/installed_blobs.py; echo PY) | ../bin/on_harvester.py pandaharvester01 > /tmp/installed.json
 python3 ../panda-server/audit/compare.py /tmp/installed.json <harvester checkout>
 ```
 
