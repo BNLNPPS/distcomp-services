@@ -2,6 +2,14 @@
 
 Newest first. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
+## 2026-12-21: BNL_OSG_PanDA_1 pilots serve 26.12.1
+
+- **By:** ePIC production operations (swf-1), on Sakib Rahman's request (epic-prod-ops, 2026-12-21 09:37 ET, in the thread "Request: Add 26.12.0 to list of images that pilots serve").
+- **Why:** the front places a task on OSG only when the queue's pilots report serving its image; tasks of 26.12.1 need `/cvmfs/singularity.opensciencegrid.org/eicweb/eic_xl:26.12.1-stable`, which is published there.
+- **What:** at 09:48:03 ET the allocator's policy `/var/data/atlpan/harvester_common/image-allocation-20261024/image-policy.json` was replaced by swf-epicprod `pilot/native/image-policy.json` with the image added (SHA-256 `67f75d68…`). Nothing else changed: the allocator, template, cron and workers are as before. Procedure: swf-epicprod `docs/OSG_SUBMISSION.md` (Image allocation within the shared waiting budget).
+- **Verified:** the allocator's 09:56 ET cycle lists the four images, and osgsub01's 09:56 ET report gives BNL_OSG_PanDA_1 mode `bound` with the four images. No 26.12.1 job has run on the queue yet.
+- **Rollback:** restore `image-policy.json.before-26.12.1-20261221T144803Z` beside it; the next two-minute cycle reads it.
+
 ## 2026-12-17: BNL_OSG_PanDA_1 pilots serve 26.12.0
 
 - **By:** ePIC production operations (swf-1), on Sakib Rahman's request (epic-prod-ops, 2026-12-17 12:47 ET, "Request: Add 26.12.0 to list of images that pilots serve").
