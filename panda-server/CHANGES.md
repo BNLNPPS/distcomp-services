@@ -2,6 +2,13 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
+## 2026-12-21: JLAB_PanDA_1's queue record names the VO eic
+
+- By: Claude swf-1, for Torre Wenaus (his go, 2026-12-21).
+- `pandaserver/schedconfig-overrides.json` (swf-epicprod `main`): `vo_name` `eic` for JLAB_PanDA_1 (was CRIC's `epic`), applied by the five-minute writer on all three hosts. Motivation: CRIC's own record for the queue, created 2026-10-21, names the VO `epic`, the other 23 ePIC queues `eic`; the monitor lists queues and keeps its queue inventory by that name, so the queue was missing from both (reported by Anil Panta, 2026-12-21).
+- Verified before the push by running the writer with the old and the new overrides: 103 queues each, this one field different. The server's table read `eic` at 13:23 ET, and the monitor's ePIC compute queues page listed the queue.
+- Rollback: a forward edit of the overrides file on swf-epicprod `main`.
+
 ## 2026-12-15
 
 - changed the OAuth clients used for panda-client token authentication to be public client, as the secrets were exposed to the public before. This is fine because

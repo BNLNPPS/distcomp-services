@@ -13,6 +13,14 @@ python3 ../panda-server/audit/compare.py /tmp/installed.json <harvester checkout
 
 No code change is installed here, so none is outstanding upstream. The comparison must find no installed file that differs from the commit. The only files not in the commit are two editor copies from 2024-07-04, carried forward through upgrades and never imported: `harvesterbody/master.py~` and `harvestercore/core_utils.py~`.
 
+## 2026-12-21: the issuing CA of JLab's new host certificate installed
+
+- **By:** Claude swf-1, for Torre Wenaus (his go, 2026-12-21).
+- **Why:** JLab renewed the host certificate of `osg-ce-2.jlab.org` on 2026-12-21 (valid to 2027-07-07), but its CE sends that certificate without the one that issued it, `SSL.com TLS Issuing RSA CA R1`. `/etc/grid-security/certificates`, HTCondor's `AUTH_SSL_CLIENT_CADIR`, held only the root above it (`a89d74c2.0`, installed 2026-11-15), so every JLab pilot was held: "err 20:unable to get local issuer certificate", then "Failed to authenticate using SCITOKENS". 2,040 jobs of task 42546 waited on the queue.
+- **What:** at 13:06:26 ET the issuing certificate, from `http://cert.ssl.com/SSL.com-TLS-I-RSA-R1.cer`, installed as `/etc/grid-security/certificates/SSLcom-TLS-Issuing-RSA-CA-R1.pem` (root, 0644; certificate SHA-256 fingerprint `BF:BC:39:E9:FA:2B:84:C9:A9:23:37:E2:34:4E:E2:38:1D:8D:3D:3A:E8:EA:75:EF:4E:48:E5:80:7E:D8:0C:69`) with the link `0c223c0f.0`. It verifies against the installed root. No package owns either file, and no service was restarted. The fault itself is JLab's to correct, by sending the issuing certificate with its own; the file here is harmless once it does.
+- **Verified:** `condor_ping` to `osg-ce-2.jlab.org` with the pilots' token, normal configuration: refused at 12:51 ET, WRITE allowed as `pandas-eic@users.htcondor.org` at 13:06:28 ET. The first pilots submitted afterwards, Condor 34950 and 34951 (13:17 and 13:19 ET), were running at JLab at 13:22 ET; at 13:23 ET PanDA had 7 jobs of task 42546 running, the first since 2026-12-17.
+- **Rollback:** remove `0c223c0f.0` and `SSLcom-TLS-Issuing-RSA-CA-R1.pem` from the directory.
+
 ## 2026-12-03: JLab on runtime native-grex-credlink-043feac
 
 - **By:** Claude swf-1, for Torre Wenaus (Sakib Rahman's report that all JLab queue jobs are dying, forwarded by Torre as priority, 2026-12-03).
