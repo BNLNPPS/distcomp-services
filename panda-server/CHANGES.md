@@ -2,6 +2,49 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
+## 2026-12-22: the ePIC job throttler can count the jobs that exist; logging only (swf-epicprod c5f2e94)
+
+- By: Claude swf-1, on Torre's word (2026-12-22: "yes fix.").
+- Why: the throttler charges each generation pass at its whole cap, 300
+  jobs, until the cached job statistics change or the charge is 180 s old.
+  Seven passes that make no jobs use up the 2,000 floor and hold a nearly
+  empty queue. On 2026-12-21, 15:21 to 15:35 ET, a BNL test queue with at
+  most 4 jobs waiting was held for 13 of 14 minutes.
+- Changed: swf-epicprod c5f2e94 installed as a wheel (`--no-deps
+  --force-reinstall`, SHA-256 76d9acf2…6924c, `/tmp/upgrade-20261222/new2/`),
+  `pip check` clean. The wheel is the whole package at that commit; JEDI
+  loads two modules of it, the throttler, changed, and `EpicDDMClient`,
+  identical to the one it replaces. `panda_jedi` restarted at 12:26:44 ET.
+- A first install, 2862c3b, restarted at 12:23:06 ET, failed in the
+  comparison: `convert_query_in_printf_format` (`WrappedCursor.py`) writes
+  the alias `tmp_sub` before a `GROUP BY` that follows a parenthesis in a
+  statement with a subquery, and the count had both. From 12:24:55 ET each
+  comparison logged a syntax error; decisions were unaffected. The row was
+  put back to `cached` until the second install, whose statement has no
+  subquery and was checked through that function before it was installed.
+- Configuration row (component `epic_job_throttler`, app `jedi`, VO `epic`):
+  `COUNTS` = `compare`, set by swf-epicprod
+  `scripts/jedi-throttler-config.sh`. Decisions stay on the cached
+  statistics; a `LIVE` line in `panda-EpicProdJobThrottler.log` gives the
+  answer the live count would have given. Before the row was set the engine
+  ran on its default, `cached`. The modes are in swf-epicprod
+  `docs/EPIC_JOB_THROTTLER.md`, The job counts.
+- Verified after the second restart: active, `DB schema check: OK`,
+  `EpicProdJobThrottler is ready for` both VOs, no stderr output,
+  `REGULATION_OK` decisions. By 12:28:53 ET, 70 comparisons, none failed,
+  20 ms median and 43 ms at most for the count. At 12:27 ET both counts read
+  3,035 jobs queued and 1,764 running at BNL_OSG_PanDA_1.
+- Seen in the first two minutes: the UM_GREX_PanDA_1 test queue held on
+  `cached` with one job queued, open on `live`. In production, from 12:22 to
+  12:28 ET, passes for the `wlcg` work queue, which found no tasks, used up
+  each minute's room at BNL_OSG_PanDA_1 and the `epic` passes after them were
+  refused: no job was made from 12:21 ET on, with about 500 jobs of room.
+- Rollback: `COUNTS` = `cached` stops the comparison within a minute. The
+  previous package, rebuilt from 677d7db and compared file by file with the
+  installed one (99 files, identical), is
+  `/tmp/upgrade-20261222/rollback-677d7db/swf_epicprod-0.3.0-py3-none-any.whl`:
+  install with `--no-deps --force-reinstall`, restart `panda_jedi`.
+
 ## 2026-12-21: JLAB_PanDA_1's queue record names the VO eic
 
 - By: Claude swf-1, for Torre Wenaus (his go, 2026-12-21).
