@@ -2,7 +2,7 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
-## 2026-12-22: the ePIC job throttler can count the jobs that exist; logging only (swf-epicprod c5f2e94)
+## 2026-12-22: the ePIC job throttler counts the jobs that exist (swf-epicprod c5f2e94)
 
 - By: Claude swf-1, on Torre's word (2026-12-22: "yes fix.").
 - Why: the throttler charges each generation pass at its whole cap, 300
@@ -23,11 +23,12 @@ Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bn
   put back to `cached` until the second install, whose statement has no
   subquery and was checked through that function before it was installed.
 - Configuration row (component `epic_job_throttler`, app `jedi`, VO `epic`):
-  `COUNTS` = `compare`, set by swf-epicprod
-  `scripts/jedi-throttler-config.sh`. Decisions stay on the cached
-  statistics; a `LIVE` line in `panda-EpicProdJobThrottler.log` gives the
-  answer the live count would have given. Before the row was set the engine
-  ran on its default, `cached`. The modes are in swf-epicprod
+  `COUNTS`, set by swf-epicprod `scripts/jedi-throttler-config.sh`:
+  `compare` from 12:27 ET, when decisions stayed on the cached statistics
+  and a `LIVE` line in `panda-EpicProdJobThrottler.log` gave the answer the
+  live count would have given; `live` from 12:31:29 ET, when decisions moved
+  to the live count. Without the row the engine runs on `cached`. The modes
+  are in swf-epicprod
   `docs/EPIC_JOB_THROTTLER.md`, The job counts.
 - Verified after the second restart: active, `DB schema check: OK`,
   `EpicProdJobThrottler is ready for` both VOs, no stderr output,
@@ -39,7 +40,17 @@ Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bn
   12:28 ET, passes for the `wlcg` work queue, which found no tasks, used up
   each minute's room at BNL_OSG_PanDA_1 and the `epic` passes after them were
   refused: no job was made from 12:21 ET on, with about 500 jobs of room.
-- Rollback: `COUNTS` = `cached` stops the comparison within a minute. The
+- Why it was switched: at 12:30:02 ET an `epic` pass got through on `cached`
+  and made 309 jobs for JLAB_PanDA_1. The live count read 1,938 before it,
+  2,028 with 300 in progress during it, and 2,241 with none in progress after
+  it; 335 comparisons, none failed.
+- On `live`, decisions from 12:32:10 ET: BNL_OSG_PanDA_1 went from 2,965
+  jobs queued at 12:31:50 to 3,672 at 12:32:30 and then stayed within about
+  100 of its limit, twice the running count (3,868 at most against 3,760; a
+  pass makes whole groups of jobs, so it can pass its cap by that much). The
+  UM_GREX_PanDA_1 test queue is open. No errors, no stderr output.
+- Rollback: `COUNTS` = `cached` returns to the former counts within a minute
+  or two, without a restart. The
   previous package, rebuilt from 677d7db and compared file by file with the
   installed one (99 files, identical), is
   `/tmp/upgrade-20261222/rollback-677d7db/swf_epicprod-0.3.0-py3-none-any.whl`:
