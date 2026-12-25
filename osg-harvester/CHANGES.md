@@ -2,6 +2,14 @@
 
 Newest first. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
+## 2026-12-25: BNL_OSG_PanDA_1 pilots can also run Event Service
+
+- **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-24, "we should validate this pilot fully if you haven't done so already, and deploy. so we are ready if/when we want OSG ES.").
+- **Why:** Event Service jobs at OSG needed test pilots of their own; with this build the production pilots can take them when Event Service is turned on. It is off at OSG, and ordinary jobs run as before.
+- **What:** at 00:37:04 ET swf-epicprod `scripts/retarget-native-grex.py --site osg --es` pointed `submit_pilot2_pull_bnl_osg.sdf` at `/var/data/atlpan/harvester_common/native-osg-epic5-es-a478c31`, tag `osg-epic5-es-a478c31`. Its archive (SHA-256 `afef53c4…`) is the previous production archive (`5f5eb1d6…`) with the Event Service patches of swf-epicprod `scripts/build-native-es-batch.py` (commit `a478c31`; [../pilot/CHANGES.md](../pilot/CHANGES.md)). The template also transfers `es-channel.tar.gz` and sets six environment variables that only Event Service jobs read. Template SHA-256 before `a39e53d4…`, after `b355668b…`. No restart: Harvester reads the template at each submission.
+- **Verified:** six trials (tasks 42922 to 42927) and 20 pilots on production jobs, 23:04 to 00:36 ET: 66 jobs finished, none failed, all outputs registered and logs stored. Record: swf-epicprod `docs/OSG_SUBMISSION.md` (25 December 2026).
+- **Rollback:** restore `submit_pilot2_pull_bnl_osg.sdf.before-epic5-es-a478c31-20261225T053704Z`, or retarget to `native-osg-epic5-5524b19`, which stays in place; either changes future submissions only.
+
 ## 2026-12-21: BNL_OSG_PanDA_1 pilots serve 26.12.1
 
 - **By:** ePIC production operations (swf-1), on Sakib Rahman's request (epic-prod-ops, 2026-12-21 09:37 ET, in the thread "Request: Add 26.12.0 to list of images that pilots serve").

@@ -21,6 +21,13 @@ Since 2026-10-02 `UM_GREX_PanDA_1` and `BNL_OSG_EPIC_PROD_1` run the pilot publi
 | epic: payload event counts and declared metrics lifted into the job record | `epic-nevents-from-report` | epic4, epic5 | merged, PanDAWMS/pilot3#217 |
 | epic: payload job report errors lifted into the job record | `epic-jobreport-lift` | epic4, epic5 | merged, PanDAWMS/pilot3#212 |
 
+## 2026-12-25: the OSG production pilot carries the Event Service changes
+
+- `BNL_OSG_PanDA_1` runs archive `afef53c4…` (runtime `native-osg-epic5-es-a478c31`) from 00:37 ET: the epic5 direct pilot it ran since 2026-12-08 (`5f5eb1d6…`) with the patches of swf-epicprod `scripts/build-native-es-batch.py`, the ones the Perlmutter and Google batch pilots carry. It holds two changes of 24 December 2026 that the Perlmutter and Google runtimes, built earlier, do not have: the pilot's periodic upload step sends every unit's report where it dropped some after four passes, and reports go at once by default (those two launchers set that route themselves); and on SIGTERM the pilot signals the node harness (`es_batch.stop_harness`), so a removed pilot's job registers nothing after PanDA has returned its ranges (at NERSC the batch system signals every process).
+- The Event Service patches act on Event Service jobs only. Event Service is off at OSG.
+- Upstream: neither is opened yet; PR text waits for Torre's word.
+- Install record: [../osg-harvester/CHANGES.md](../osg-harvester/CHANGES.md).
+
 ## 2026-10-02: build epic5 published (found 2026-10-29)
 
 - `pilot3-3.14.3.3-epic5.tar.gz`, branch `epic-build-5` (merge base with upstream master 2026-09-09), the canary symlink's target since 2026-10-02. Recorded here on 2026-10-29 by Claude swf-1 from the canary directory and the branch; the publication itself is recorded in swf-epicprod `docs/OSG_SUBMISSION.md`.
