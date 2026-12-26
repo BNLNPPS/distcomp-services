@@ -1,0 +1,31 @@
+{
+ "name": "waiting-from-schedd",
+ "description": "The number of waiting pilots Harvester compares with the queue's limit is counted in HTCondor at each decision, where the queue's monitor configuration gives waitingWorkersConstraint, in place of the number its database holds. On 2026-12-26, after osgsub01 had been paused for 8 h 47 min, the database held 932 pilots that had ended, counted as waiting, and Harvester submitted one pilot between 12:30 and 14:21 ET with 65 to 78 really waiting against a limit of 600. The database's count is used as before when the option is absent, when the queue has more than one resource type or when the schedd does not answer. Installed with monitor.fifoEnable off (CHANGES.md, 2026-12-26).",
+ "edits": {
+  "pandaharvester/harvesterbody/worker_adjuster.py": [
+   [
+    "    def get_core_factor(self, queue_config, queue_dict, job_type, resource_type, tmp_logger):\n",
+    "    # number of waiting workers of a queue, from the batch system where the monitor plugin counts them there\n    def get_n_queue(self, queue_config, n_queue, n_resource_types, tmp_logger):\n        \"\"\"\n        Number of waiting workers to compare with the queue's limit. The database's count follows the batch system\n        only as fast as the monitor ends workers, and workers that are gone but not yet ended keep it high and stop\n        submission. Where the monitor plugin counts waiting workers in the batch system itself, that count is used.\n\n        Args:\n            queue_config: Queue configuration\n            n_queue (int): Number of waiting workers in the database\n            n_resource_types (int): Number of resource types of the queue; the plugin counts the queue as a whole\n            tmp_logger: Logger\n\n        Returns:\n            int: The batch system's count, or n_queue when there is none\n        \"\"\"\n        try:\n            count_waiting_workers = getattr(self.pluginFactory.get_plugin(queue_config.monitor), \"count_waiting_workers\", None)\n            n_waiting = count_waiting_workers() if count_waiting_workers is not None and n_resource_types == 1 else None\n        except Exception as e:\n            tmp_logger.error(f\"failed to count waiting workers in the batch system, n_queue={n_queue} from the database used: {e.__class__.__name__}: {e}\")\n            return n_queue\n        if n_waiting is None:\n            return n_queue\n        tmp_logger.debug(f\"n_queue={n_waiting} counted in the batch system ({n_queue} in the database)\")\n        return n_waiting\n\n    def get_core_factor(self, queue_config, queue_dict, job_type, resource_type, tmp_logger):\n"
+   ],
+   [
+    "                        n_queue = tmp_val[\"nQueue\"]\n",
+    "                        n_queue = self.get_n_queue(queue_config, tmp_val[\"nQueue\"], len(static_num_workers[queue_name][job_type]), tmp_log)\n"
+   ]
+  ],
+  "pandaharvester/harvestermonitor/htcondor_monitor.py": [
+   [
+    "    # report updated workers info to monitor to check\n",
+    "    # count waiting workers in the schedd\n    def count_waiting_workers(self):\n        \"\"\"\n        Number of jobs waiting in the schedd that meet waitingWorkersConstraint of the queue's monitor configuration,\n        which selects the queue's workers that can still start. Read from the schedd at the call, without the cache.\n        None when waitingWorkersConstraint is not configured. An exception is raised when the schedd cannot be queried.\n        \"\"\"\n        constraint = getattr(self, \"waitingWorkersConstraint\", None)\n        if not constraint:\n            return None\n        n_waiting = 0\n        for submissionHost in self.submissionHost_list or [\"LOCAL\"]:\n            job_query = CondorJobQuery(\n                cacheEnable=self.cacheEnable,\n                cacheRefreshInterval=self.cacheRefreshInterval,\n                useCondorHistory=self.useCondorHistory,\n                id=submissionHost,\n                useCondorHistoryMaxAge=self.useCondorHistoryMaxAge,\n            )\n            n_waiting += job_query.count_waiting_jobs(constraint)\n        return n_waiting\n\n    # report updated workers info to monitor to check\n"
+   ]
+  ],
+  "pandaharvester/harvestermisc/htcondor_utils.py": [
+   [
+    "    def query_with_command(self, batchIDs_dict=None):\n",
+    "    @CondorClient.renew_session_and_retry\n    def count_waiting_jobs(self, constraint):\n        \"\"\"\n        Number of idle jobs of this harvester instance in the schedd that meet the constraint, queried without the cache\n        \"\"\"\n        full_constraint = f'harvesterID =?= \"{harvesterID}\" && JobStatus == 1 && ({constraint})'\n        return sum(1 for _ in self.schedd.query(constraint=full_constraint, projection=[\"ClusterId\"]))\n\n    def query_with_command(self, batchIDs_dict=None):\n"
+   ]
+  ]
+ },
+ "restart": [
+  "panda_harvester-uwsgi"
+ ]
+}
