@@ -2,6 +2,29 @@
 
 Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bnl.gov`, newest first. An entry records the date, the role that made the change, what changed (package versions with commits, configuration files with the motivation), how it was verified, and the rollback copy. Upgrades follow [UPGRADE.md](UPGRADE.md).
 
+## 2026-12-25: the server's Rucio proxy renewed by hand
+
+- By: Claude swf-watch, under the production watcher's standing authority for
+  service recovery (swf-epicprod `docs/EPICPROD_WATCHER_BRIEF.md`).
+- Why: `/home/atlpan/proxy/x509up_u1000`, the proxy the server, its daemons and
+  JEDI present to BNL Rucio, expired at 18:08 ET. From 18:58 ET every adder
+  login failed (`Cannot connect to the Rucio server`; `certificate expired` in
+  `panda_daemon_stderr.log`), no job completed, and about 2,000 finished jobs
+  collected in `holding`.
+- Cause: `/etc/cron.d/panda.cron`, which ran `/home/atlpan/proxy/vomsRenew.sh`
+  at 00:08, 08:08 and 18:08 ET, left `/etc/cron.d` at 23:15:22 ET on
+  2026-12-21. The same file is at `/root/panda.cron`. It also ran
+  `disk_space_monitor.sh` hourly.
+- Changed: a 96-hour proxy made as `atlpan` with the script's
+  `voms-proxy-init3` command and the same certificate, written beside the live
+  file, tested by a Rucio login, then moved into place at 19:38:29 ET. It
+  expires 2026-12-29 19:37 ET. No service was restarted.
+- Verified: 842 production jobs finished by 19:39:38 ET with no DDM error.
+- **Open**: the renewal is not scheduled. Without it the server stops
+  completing jobs again after 2026-12-29 19:37 ET.
+- The expired proxy is kept as `x509up_u1000.expired-20261225`. There is
+  nothing to roll back to.
+
 ## 2026-12-22: the ePIC job throttler counts the jobs that exist (swf-epicprod c5f2e94)
 
 - By: Claude swf-1, on Torre's word (2026-12-22: "yes fix.").
