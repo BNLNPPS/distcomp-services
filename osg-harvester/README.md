@@ -52,6 +52,26 @@ run: `sudo runuser -u atlpan -- /usr/bin/python3
 [--dry-run] [--compress-hours H] [--delete-days D]`. `gunzip` restores a
 compressed log.
 
+## Checking and counting pilots
+
+Since 26 December 2026 Harvester checks every active pilot from its database
+once a minute (`[monitor]` `fifoEnable` False, `checkInterval` 60) and takes
+the number of waiting pilots it compares with the queue's limit of 600 from
+HTCondor at each submission decision (the queue's
+`monitor.waitingWorkersConstraint`, patch
+[waiting-from-schedd](patches/waiting-from-schedd/edits.json)). A wrong count in
+the database therefore does not stop submission. The adjuster logs both numbers
+in `/var/log/harvester/panda-worker_adjuster.log`:
+
+```
+n_queue=600 counted in the batch system (600 in the database)
+```
+
+[configure-worker-checks.py](configure-worker-checks.py) holds the settings.
+[recheck-lost-workers.py](recheck-lost-workers.py) applies only while the FIFO
+is enabled. The reasons and the rollback are in [CHANGES.md](CHANGES.md)
+(2026-12-26).
+
 ## Vanished workers
 
 The installed worker-safety change ([CHANGES.md](CHANGES.md), 2026-10-25)
@@ -60,8 +80,9 @@ keeps an HTCondor worker of unknown state past `checkTimeout`. Since
 2026-11-04 change meant to do so read the kill order from the monitor's
 stored copy of the worker, which never carries it, and never acted. A worker
 whose batch job leaves the schedd without a kill order and without the
-monitor reading its terminal record keeps its status and counts against
-the queue's worker limits.
+monitor reading its terminal record keeps its status in the database. Since
+2026-12-26 it no longer counts against the waiting limit of
+`BNL_OSG_PanDA_1`; it still counts against the queue's `maxWorkers`.
 [`reconcile-vanished-workers.py`](reconcile-vanished-workers.py) ends such
 workers as `cancelled`: only those at the given queue and status, submitted
 before a given time, absent from the schedd queue and carrying no PanDA job.

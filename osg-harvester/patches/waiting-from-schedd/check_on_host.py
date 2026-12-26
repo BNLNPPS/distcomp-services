@@ -1,21 +1,18 @@
 """Check the waiting-from-schedd patch on osgsub01 before it is installed.
 
 Runs a copy of the installed package with the patched files over it (the
-directory in PYTHONPATH) against the live schedd and database, reading only,
-with the logs in a directory of its own. Each case gives the adjuster a
-database count and prints how many workers it would submit.
+directory in PYTHONPATH) against the live schedd and database, reading only.
+Each case gives the adjuster a database count and prints how many workers it
+would submit. Its log lines go to the host's panda-worker_adjuster.log.
 
-  python check_on_host.py <log directory> <waitingWorkersConstraint>
+  python check_on_host.py <waitingWorkersConstraint>
 """
 
 import copy
 import subprocess
 import sys
 
-from pandacommon.pandalogger import logger_config
-
-logger_config.daemon["logdir"] = sys.argv[1]
-CONSTRAINT = sys.argv[2]
+CONSTRAINT = sys.argv[1]
 QUEUE = "BNL_OSG_PanDA_1"
 
 import pandaharvester
