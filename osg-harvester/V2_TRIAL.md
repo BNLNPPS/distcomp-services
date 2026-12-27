@@ -103,10 +103,13 @@ running, the trial 10.
 |---|---|
 | 12/27 13:47 | The service was restarted while it submitted its first pilot (to restore the production value of the service metrics setting). The interrupted submission reached neither HTCondor nor the database; 20 seconds later one pilot was submitted, present once in both. |
 | 12/27 13:48 | Pilot `67262.0`, submitted through HTCondor's Python interface, has the attributes of production pilot `67129.5` apart from the settings above, the submission method and the library's version strings. |
+| 12/27 15:13 | One pilot was submitted beyond the need. A pilot takes its job about 20 seconds after it starts; in that time HTCondor no longer counts the pilot as waiting, while PanDA still counts the job. This comes from `waitingWorkersConstraint`: the database's count changed 45 seconds after the start, when the job was already taken. The surplus is at most the pilots started in those seconds, and only when fewer jobs than the waiting limit are queued. |
+| 12/27 15:23 | The first job (PanDA task 42973, job 7313418, 20 events) finished on pilot `67262.0`, which had waited 85 minutes for a slot. Its simulation and reconstruction files are at EIC-XRD and registered in JLab Rucio. |
 
 ## Removal
 
 The service is stopped and disabled, the trial's pilots are removed by harvester
 ID, and `v2-trial/live-test-queue.py online` restores the production entry for
-the test queue; the host reporter then reads the queue from it again. The database schema and
-the installation folder stay until their deletion is approved.
+the test queue; the host reporter then reads the queue from it again. The
+database schema and the installation folder stay until their deletion is
+approved.
