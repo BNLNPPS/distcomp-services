@@ -94,7 +94,8 @@ trial jobs queued.
 The last test runs with and without `waitingWorkersConstraint`, to confirm the
 table above on a real HTCondor.
 
-[v2-trial/faults.sh](v2-trial/faults.sh) holds the commands of the faults.
+[v2-trial/faults.sh](v2-trial/faults.sh) and, for the two that need root,
+[v2-trial/faults-root.sh](v2-trial/faults-root.sh) hold the commands of the faults.
 [v2-trial/schedd_relay.py](v2-trial/schedd_relay.py) is the relay; the instance
 uses it when `configure.py --relay` has written its HTCondor configuration. A
 change of that configuration alone would not interrupt a running instance, which
@@ -113,6 +114,11 @@ running, the trial 10.
 | 12/27 13:48 | Pilot `67262.0`, submitted through HTCondor's Python interface, has the attributes of production pilot `67129.5` apart from the settings above, the submission method and the library's version strings. |
 | 12/27 15:13 | One pilot was submitted beyond the need. A pilot takes its job about 20 seconds after it starts; in that time HTCondor no longer counts the pilot as waiting, while PanDA still counts the job. This comes from `waitingWorkersConstraint`: the database's count changed 45 seconds after the start, when the job was already taken. The surplus is at most the pilots started in those seconds, and only when fewer jobs than the waiting limit are queued. |
 | 12/27 15:23 | The first job (PanDA task 42973, job 7313418, 20 events) finished on pilot `67262.0`, which had waited 85 minutes for a slot. Its simulation and reconstruction files are at EIC-XRD and registered in JLab Rucio. |
+| 12/27 15:25 | 30 jobs (PanDA task 42975) were submitted. The next cycle asked for 29 pilots and the limit lowered this to 4, for 5 waiting; the number stayed at 5. |
+| 12/27 17:16 | Pilot `67262.0` ended after two hours and 13 jobs and was closed as finished. OSG gave the trial no further slot in the next hour; production's pilot starts fell in the same hours. |
+| 12/27 18:38 | Killed pilots, with `waitingWorkersConstraint`: 3 waiting pilots were removed. 3 replacements were submitted 8 seconds later, and the removed ones were closed as cancelled within 12 seconds. |
+| 12/27 18:39 | Held pilots, with `waitingWorkersConstraint`: 3 waiting pilots were put on hold. 3 replacements were submitted within 1 second. |
+| 12/27 18:42 | Restart: not passed. The service was restarted within a second of a submission of 3 pilots. All 3 are in HTCondor, 2 in the database. Version 2 registers each pilot after HTCondor has accepted the batch, and the restart came between the second and the third. Pilot `67718.2` can run jobs and counts as waiting, but version 2 does not manage it. Version 0.7.5 has the same gap: it writes a record before the submission, without the HTCondor ID, and its monitor does not read that record. |
 
 ## Removal
 
