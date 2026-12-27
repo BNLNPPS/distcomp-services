@@ -6,6 +6,8 @@ retired) to the OSG pools through a local HTCondor schedd. The submission
 path, templates and pool are described in swf-epicprod
 [docs/OSG_SUBMISSION.md](https://github.com/BNLNPPS/swf-epicprod/blob/main/docs/OSG_SUBMISSION.md).
 Changes are logged in [CHANGES.md](CHANGES.md).
+A trial of Harvester version 2 beside it is proposed in
+[V2_TRIAL.md](V2_TRIAL.md).
 
 ## Pilot-log retention
 
