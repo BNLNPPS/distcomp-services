@@ -2,6 +2,17 @@
 
 Newest first. Every change to Harvester's code goes upstream to HSF/harvester as a pull request (Torre Wenaus, 2026-10-29).
 
+## 2026-12-27: a trial of Harvester version 2 on the test queue
+
+- **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-27, "go on the v2 trial.").
+- **Why:** version 2 (HSF/harvester#326) will replace the 0.7 series. The trial decides whether osgsub01 can move to it ([V2_TRIAL.md](V2_TRIAL.md)).
+- **What:**
+  - 13:33 to 13:35 ET: a second Harvester in `/var/data/atlpan/harvester-v2`, branch `waiting-from-schedd-v2` of `wenaus/harvester` at `b7f647c2`, configured by [v2-trial/configure.py](v2-trial/configure.py).
+  - 13:37 ET: [v2-trial/root-setup.sh](v2-trial/root-setup.sh) created the schema `HARVESTER_V2`, the database user `harvester_v2` with rights on that schema only, and `/etc/systemd/system/panda_harvester-v2-trial.service`. The service was started and enabled at 13:37:57 ET.
+  - 13:37:40 ET: [v2-trial/live-test-queue.py](v2-trial/live-test-queue.py) `offline` changed one value in the production Harvester's `panda_queueconfig.json`, `BNL_OSG_PanDA_pilotest` `queueStatus` from `online` to `offline`. No restart: Harvester rereads the file every 10 minutes.
+- **Verified:** the instance created its 15 tables, reached the PanDA server at its first cycle and submitted no pilot while the queue had no jobs. Its HTCondor library and `condor_q` both count 599 waiting production pilots. The production service was not restarted and kept 600 waiting.
+- **Rollback:** V2_TRIAL.md, Removal. The previous queue configuration is `panda_queueconfig.json.before-v2-trial-20261227T183740Z`.
+
 ## 2026-12-26: waiting pilots counted in HTCondor, and every pilot checked from one list
 
 - **By:** ePIC production operations (swf-1), on Torre Wenaus's word (dialog, 2026-12-26, "harvester has to be fixed, has to be robust, across the full pilot inventory, to sustain the 600 waiting, 600 live healthy waiting. the ball should always be in the OSG court for acquiring the next pilot slot").

@@ -1,6 +1,8 @@
 # Harvester version 2: trial on osgsub01
 
-Status: proposed, 27 December 2026. Nothing is installed.
+Status: approved by Torre Wenaus and installed on 27 December 2026 (dialog, "go
+on the v2 trial."). The trial instance started at 13:37 ET. Results are recorded
+under Tests.
 
 Harvester version 2 (HSF/harvester#326, `2.0.0-rc1`) is a rewrite of the
 submission, monitoring and database code. It will replace the 0.7 series, on
@@ -38,23 +40,36 @@ jobs.
 
 | Part | Trial instance |
 |---|---|
-| Code | branch `waiting-from-schedd-v2`, at a recorded commit, in its own Python environment under `/var/data/atlpan/harvester-v2` (391 GB free) |
+| Code | branch `waiting-from-schedd-v2` at commit `b7f647c2`, in its own Python 3.11 environment `/var/data/atlpan/harvester-v2/venv`, with HTCondor's Python library 25.0.17, the host's version |
 | Identity | harvester ID `BNL_osg_harvester_v2_trial`; PanDA adds a new instance at its first heartbeat |
 | Database | schema `HARVESTER_V2` in the MariaDB server on the host, with its own database user |
-| Service | `panda_harvester-v2-trial`, with its own port, log folder and HTCondor configuration file |
+| Service | `panda_harvester-v2-trial`, port 3335, logs in `/var/data/atlpan/harvester-v2/log`, with its own HTCondor configuration file |
 | Queue | `BNL_OSG_PanDA_pilotest`, at most 10 pilots, 5 of them waiting |
-| Pilots | a copy of the production pull template with the current production pilot, one core, one fixed image, and `EpicprodImageReady` true, since the image allocator does not serve this queue |
+| Pilots | a copy of the production pull template with the current production pilot, one core, the 26.12.1 image, and `EpicprodImageReady` true, since the image allocator does not serve this queue; logs in `/var/data/atlpan/condor_logs/harvester-v2-trial` |
 | Jobs | trial tasks of 20 events per job, sent to the queue |
 
 The queue is defined in PanDA with eight cores and in push mode. The one-core
 request and pull mode are set in the trial's own files; the definition in PanDA
 stays as it is.
 
+[v2-trial/configure.py](v2-trial/configure.py) writes the trial's files from the
+production Harvester's, with each difference a named change, and stops if one no
+longer matches. [v2-trial/root-setup.sh](v2-trial/root-setup.sh) creates the
+schema, its user and the service unit. The pilot's runtime policy and queue data
+are copies that name the test queue: the launcher otherwise gives a pilot of a
+queue without a time limit in the policy the queue data of `BNL_OSG_PanDA_1`.
+
+PCS sends a trial only to a queue whose pilots are reported to serve its image.
+The Harvester host reporter (swf-monitor `scripts/harvester-reporter.py`,
+version 1.10) reads the test queue from the trial's configuration while the
+production entry is offline.
+
 ## Effect on production
 
 - One setting of the production Harvester changes: its entry for
   `BNL_OSG_PanDA_pilotest` is set offline, so that the two do not both serve
-  the queue. It is read without a restart.
+  the queue. It is read without a restart
+  ([v2-trial/live-test-queue.py](v2-trial/live-test-queue.py)).
 - Each Harvester selects its pilots in HTCondor by harvester ID, so neither
   sees the other's.
 - The trial adds at most 10 pilots to the 2,000 of production, under the same
@@ -82,6 +97,7 @@ running, the trial 10.
 
 ## Removal
 
-The service is stopped, the trial's pilots are removed by harvester ID, and
-the production entry for the test queue is restored. The database schema and
+The service is stopped and disabled, the trial's pilots are removed by harvester
+ID, and `v2-trial/live-test-queue.py online` restores the production entry for
+the test queue; the host reporter then reads the queue from it again. The database schema and
 the installation folder stay until their deletion is approved.
