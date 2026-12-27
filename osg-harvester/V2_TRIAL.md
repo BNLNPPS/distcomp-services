@@ -91,18 +91,18 @@ trial jobs queued.
 | Failed query | the instance's HTCondor configuration points for 15 minutes to an address that does not answer | no pilot changes state, no pilot is submitted above the limit, and submission resumes without a restart |
 | Killed and held pilots | 3 waiting pilots removed with `condor_rm`, then 3 put on hold | replacements are submitted at the next cycle; the killed pilots are closed as cancelled |
 
+The last test runs with and without `waitingWorkersConstraint`, to confirm the
+table above on a real HTCondor.
+
+The trial does not cover scale: production has 600 pilots waiting and 1,400
+running, the trial 10.
+
 ### Results
 
 | Date (ET) | Observation |
 |---|---|
 | 12/27 13:47 | The service was restarted while it submitted its first pilot (to restore the production value of the service metrics setting). The interrupted submission reached neither HTCondor nor the database; 20 seconds later one pilot was submitted, present once in both. |
 | 12/27 13:48 | Pilot `67262.0`, submitted through HTCondor's Python interface, has the attributes of production pilot `67129.5` apart from the settings above, the submission method and the library's version strings. |
-
-The last test runs with and without `waitingWorkersConstraint`, to confirm the
-table above on a real HTCondor.
-
-The trial does not cover scale: production has 600 pilots waiting and 1,400
-running, the trial 10.
 
 ## Removal
 
