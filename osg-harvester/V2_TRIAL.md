@@ -7,7 +7,7 @@ under Tests.
 Harvester version 2 (HSF/harvester#326, `2.0.0-rc1`) is a rewrite of the
 submission, monitoring and database code. It will replace the 0.7 series, on
 which osgsub01 runs 0.7.5 with local patches. The trial runs a second
-Harvester on osgsub01, serving only the idle test queue
+Harvester on osgsub01, serving only the test queue
 `BNL_OSG_PanDA_pilotest`, and puts it through the faults that have stopped or
 slowed OSG submission. The production Harvester keeps running as it is.
 
@@ -50,7 +50,9 @@ jobs.
 
 The queue is defined in PanDA with eight cores and in push mode. The one-core
 request and pull mode are set in the trial's own files; the definition in PanDA
-stays as it is.
+stays as it is. The queue otherwise runs one canary job about every 7 hours
+(site-canary); the trial's pilots serve those too, and their image has to stay
+the canaries' image.
 
 [v2-trial/configure.py](v2-trial/configure.py) writes the trial's files from the
 production Harvester's, with each difference a named change, and stops if one no
@@ -88,6 +90,13 @@ trial jobs queued.
 | Restart | the service is restarted during a submission | every pilot in HTCondor is in the database, once |
 | Failed query | the instance's HTCondor configuration points for 15 minutes to an address that does not answer | no pilot changes state, no pilot is submitted above the limit, and submission resumes without a restart |
 | Killed and held pilots | 3 waiting pilots removed with `condor_rm`, then 3 put on hold | replacements are submitted at the next cycle; the killed pilots are closed as cancelled |
+
+### Results
+
+| Date (ET) | Observation |
+|---|---|
+| 12/27 13:47 | The service was restarted while it submitted its first pilot (to restore the production value of the service metrics setting). The interrupted submission reached neither HTCondor nor the database; 20 seconds later one pilot was submitted, present once in both. |
+| 12/27 13:48 | Pilot `67262.0`, submitted through HTCondor's Python interface, has the attributes of production pilot `67129.5` apart from the settings above, the submission method and the library's version strings. |
 
 The last test runs with and without `waitingWorkersConstraint`, to confirm the
 table above on a real HTCondor.

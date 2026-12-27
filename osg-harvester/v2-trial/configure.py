@@ -80,7 +80,6 @@ def harvester_cfg():
             ('qconf', 'queueList', '\n ' + QUEUE),
             ('frontend', 'portNumber', '26081'),
             ('apfmon', 'active', 'False'),
-            ('service_monitor', 'active', 'False'),
             ('service_monitor', 'pidfile', str(LOG / 'panda_harvester.pid'))):
         text = set_in(text, name, key, value)
     # version 2 has no fifo; its monitor settings are production's others
