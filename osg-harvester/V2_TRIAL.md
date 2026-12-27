@@ -88,11 +88,19 @@ trial jobs queued.
 | Ordinary work | 30 jobs | 5 pilots wait whenever jobs do, never more than 10 exist, every output is registered, and the pilots' HTCondor attributes match a production pilot's apart from the settings above |
 | Pause | the instance's processes are stopped for 2 hours and continued | the waiting number is back at 5 within two submission cycles and every ended pilot is closed |
 | Restart | the service is restarted during a submission | every pilot in HTCondor is in the database, once |
-| Failed query | the instance's HTCondor configuration points for 15 minutes to an address that does not answer | no pilot changes state, no pilot is submitted above the limit, and submission resumes without a restart |
+| Failed query | the instance reaches HTCondor through a relay, which is frozen for 15 minutes: connections are accepted and not answered | no pilot changes state, no pilot is submitted above the limit, and submission resumes without a restart |
 | Killed and held pilots | 3 waiting pilots removed with `condor_rm`, then 3 put on hold | replacements are submitted at the next cycle; the killed pilots are closed as cancelled |
 
 The last test runs with and without `waitingWorkersConstraint`, to confirm the
 table above on a real HTCondor.
+
+[v2-trial/faults.sh](v2-trial/faults.sh) holds the commands of the faults.
+[v2-trial/schedd_relay.py](v2-trial/schedd_relay.py) is the relay; the instance
+uses it when `configure.py --relay` has written its HTCondor configuration. A
+change of that configuration alone would not interrupt a running instance, which
+keeps the address of HTCondor in memory. Tried outside the service: a query
+through the frozen relay raises `HTCondorException` after 20 seconds, and the
+next one after the relay continues is answered.
 
 The trial does not cover scale: production has 600 pilots waiting and 1,400
 running, the trial 10.

@@ -7,7 +7,7 @@ change that no longer matches the production file stops the script. Production
 files are only read. A second run rewrites the trial's files and keeps the
 database password.
 
-    configure.py [--no-waiting-constraint]
+    configure.py [--no-waiting-constraint] [--relay]
 """
 import argparse
 import json
@@ -135,7 +135,7 @@ def pilot_files():
     write(PILOT / 'queuedata-source.json', json.dumps(data, indent=4) + '\n')
 
 
-def service_files():
+def service_files(relay):
     text = (LIVE / 'panda_common.cfg').read_text()
     text = replace(text, r'^logdir\s*=.*$', f'logdir={LOG}')
     text = replace(text, r'^rotating_policy\s*=.*$', 'rotating_policy=size')
@@ -143,7 +143,14 @@ def service_files():
     text = replace(text, r'^rotating_backup_count\s*=.*$', 'rotating_backup_count=3')
     write(ETC / 'panda_common.cfg', text)
     write(ETC / 'panda_harvester-uwsgi.ini', (LIVE / 'panda_harvester-uwsgi.ini').read_text())
-    write(ETC / 'condor_config', 'include : /etc/condor/condor_config\n')
+    settings = 'include : /etc/condor/condor_config\n'
+    if relay:
+        for name in ('SCHEDD_ADDRESS_FILE', 'SCHEDD_DAEMON_AD_FILE'):
+            path = TRIAL / 'relay' / name.lower()
+            if not path.exists():
+                raise SystemExit(f'{path} is missing: run schedd_relay.py write first')
+            settings += f'{name} = {path}\n'
+    write(ETC / 'condor_config', settings)
     write(VENV / 'etc/sysconfig/panda_harvester_env', ''.join(f'{line}\n' for line in (
         f'VIRTUAL_ENV={VENV}', 'userName=atlpan', 'groupName=zp',
         'uwsgiSocket="127.0.0.1:3335"', f'PANDA_HOME={VENV}', 'TZ=UTC',
@@ -158,13 +165,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--no-waiting-constraint', action='store_true',
                         help='leave out waitingWorkersConstraint (the last test)')
+    parser.add_argument('--relay', action='store_true',
+                        help='reach the schedd through schedd_relay.py (the failed query test)')
     args = parser.parse_args()
     for folder in (PILOT, LOG, Path('/var/data/atlpan/condor_logs') / LOG_NAME):
         folder.mkdir(exist_ok=True)
     harvester_cfg()
     queue_config(not args.no_waiting_constraint)
     pilot_files()
-    service_files()
+    service_files(args.relay)
 
 
 if __name__ == '__main__':
