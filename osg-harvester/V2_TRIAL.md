@@ -86,7 +86,7 @@ trial jobs queued.
 | Test | How | Passes when |
 |---|---|---|
 | Ordinary work | 30 jobs | 5 pilots wait whenever jobs do, never more than 10 exist, every output is registered, and the pilots' HTCondor attributes match a production pilot's apart from the settings above |
-| Pause | the instance's processes are stopped for 2 hours and continued | the waiting number is back at 5 within two submission cycles and every ended pilot is closed |
+| Pause | with at least 3 pilots running, the instance's processes are stopped for 2 hours and continued | the waiting number is back at 5 within two submission cycles and every ended pilot is closed |
 | Restart | the service is restarted during a submission | every pilot in HTCondor is in the database, once |
 | Failed query | the instance reaches HTCondor through a relay, which is frozen for 15 minutes: connections are accepted and not answered | no pilot changes state, no pilot is submitted above the limit, and submission resumes without a restart |
 | Killed and held pilots | 3 waiting pilots removed with `condor_rm`, then 3 put on hold | replacements are submitted at the next cycle; the killed pilots are closed as cancelled |
@@ -123,6 +123,7 @@ running, the trial 10.
 | 12/27 18:47 | After that restart no submission was decided for 5 minutes: the interrupted process had left the queue locked, for `queueLockInterval` (300 seconds, production's value). |
 | 12/27 18:48 to 19:03 | Failed query: passed. The relay was frozen for 15 minutes. Every query failed after 20 seconds; no pilot changed state and none was submitted. The waiting number came from the database in that time (7, with 3 held pilots). 2 waiting pilots were removed during the freeze. At the first decision after it, less than a second after the relay continued, HTCondor's count was used again and the 2 removed pilots were closed. |
 | 12/27 19:06 | Submission after a broken connection: passed. Submissions had failed at the relay's address since 19:03. The address files were replaced by the schedd's own; the next failure reopened the session with the new address and 2 pilots were submitted, 11 seconds after the change and without a restart. Queries recovered in the same way within 3 seconds when the relay was ended. |
+| 12/27 19:09 to 19:40 | Held pilots, without `waitingWorkersConstraint`: 3 pilots were on hold since 18:39, and 2 waiting pilots were removed at 19:10. Version 2 counted 5 waiting pilots, the 3 held ones included, and submitted none until 19:40:28, one hour after the hold (`heldTimeout`), when it removed the held pilots and submitted 3. With the option the replacements had been submitted within 1 second. |
 
 ## Removal
 
