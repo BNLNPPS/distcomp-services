@@ -101,7 +101,8 @@ uses it when `configure.py --relay` has written its HTCondor configuration. A
 change of that configuration alone would not interrupt a running instance, which
 keeps the address of HTCondor in memory. Tried outside the service: a query
 through the frozen relay raises `HTCondorException` after 20 seconds, and the
-next one after the relay continues is answered.
+next one after the relay continues is answered. Submissions do not pass the
+relay, because HTCondor's local authentication includes the server's address.
 
 The trial does not cover scale: production has 600 pilots waiting and 1,400
 running, the trial 10.
@@ -119,6 +120,9 @@ running, the trial 10.
 | 12/27 18:38 | Killed pilots, with `waitingWorkersConstraint`: 3 waiting pilots were removed. 3 replacements were submitted 8 seconds later, and the removed ones were closed as cancelled within 12 seconds. |
 | 12/27 18:39 | Held pilots, with `waitingWorkersConstraint`: 3 waiting pilots were put on hold. 3 replacements were submitted within 1 second. |
 | 12/27 18:42 | Restart: not passed. The service was restarted within a second of a submission of 3 pilots. All 3 are in HTCondor, 2 in the database. Version 2 registers each pilot after HTCondor has accepted the batch, and the restart came between the second and the third. Pilot `67718.2` can run jobs and counts as waiting, but version 2 does not manage it. Version 0.7.5 has the same gap: it writes a record before the submission, without the HTCondor ID, and its monitor does not read that record. |
+| 12/27 18:47 | After that restart no submission was decided for 5 minutes: the interrupted process had left the queue locked, for `queueLockInterval` (300 seconds, production's value). |
+| 12/27 18:48 to 19:03 | Failed query: passed. The relay was frozen for 15 minutes. Every query failed after 20 seconds; no pilot changed state and none was submitted. The waiting number came from the database in that time (7, with 3 held pilots). 2 waiting pilots were removed during the freeze. At the first decision after it, less than a second after the relay continued, HTCondor's count was used again and the 2 removed pilots were closed. |
+| 12/27 19:06 | Submission after a broken connection: passed. Submissions had failed at the relay's address since 19:03. The address files were replaced by the schedd's own; the next failure reopened the session with the new address and 2 pilots were submitted, 11 seconds after the change and without a restart. Queries recovered in the same way within 3 seconds when the relay was ended. |
 
 ## Removal
 

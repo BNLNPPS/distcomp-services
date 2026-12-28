@@ -7,6 +7,10 @@ schedd can be interrupted without touching the schedd or the production
 Harvester. A stopped relay (kill -STOP) accepts connections and does not
 answer; an ended relay refuses them.
 
+Queries pass through the relay, submissions do not: HTCondor's local
+authentication (FS) includes the server's address. Submission recovers when the
+address files are replaced by the schedd's own, without a restart.
+
     schedd_relay.py write FOLDER    write the address files, print the settings
     schedd_relay.py run FOLDER      relay until ended; its pid is in FOLDER/relay.pid
 """
