@@ -8,7 +8,7 @@ Newest first. Every change to Harvester's code goes upstream to HSF/harvester as
 - **Why:** with the waiting pilots counted in HTCondor and the running ones in the database, a pilot that had just started was in neither number. The trial had 14 pilots with `maxWorkers` 10 at 01:56 ET ([V2_TRIAL.md](V2_TRIAL.md)).
 - **What:** 05:13 ET: `worker_adjuster.py` of the trial's environment was replaced by the file of `waiting-from-schedd-v2` at `e53ed8db` (SHA-256 `96ffc295…` before, `e4735744…` after), and `panda_harvester-v2-trial` was restarted at 05:13:52 ET.
 - **Production:** not changed. The patch installed in 0.7.5 on 2026-12-26 adds the two numbers in the same way. `BNL_OSG_PanDA_1` has `maxWorkers` 10000 and had 2,000 pilots at 05:14 ET, so the limit has no effect there.
-- **Verified:** [patches/waiting-from-schedd/check_v2_branch.py](patches/waiting-from-schedd/check_v2_branch.py) with pilots started since the last check: at the limit none is submitted, 50 below it 50 are; `b7f647c2` submits 80 in both cases. The service submitted none with 4 waiting and 10 running after the restart.
+- **Verified:** [patches/waiting-from-schedd/check_v2_branch.py](patches/waiting-from-schedd/check_v2_branch.py) with pilots started since the last check: at the limit none is submitted, 50 below it 50 are; `b7f647c2` submits 80 in both cases. The service submitted none with 4 waiting and 10 running after the restart. In the following 300 jobs, to 09:41 ET, the trial kept to 10 pilots, with pilots just started at 18 of its submission decisions.
 - **Rollback:** copy `/var/data/atlpan/harvester-v2/worker_adjuster.py.b7f647c2` back and restart the service.
 
 ## 2026-12-27: a trial of Harvester version 2 on the test queue

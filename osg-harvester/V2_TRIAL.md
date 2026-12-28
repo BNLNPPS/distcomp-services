@@ -133,12 +133,13 @@ running, the trial 10.
 | 12/28 00:20 | No trial pilot ran for 4 minutes, with 239 jobs queued. 5 pilots had been waiting since 22:33; OSG started them at 00:24. Version 2 kept the waiting number at its limit throughout. |
 | 12/28 01:56 | The limit of 10 pilots was exceeded: 14 existed, 10 of them running. This comes from `waitingWorkersConstraint` as first written. When 4 pilots started, HTCondor's waiting count fell at once, while the running count, taken from the database, rose only at the monitor's next check. The 4 pilots were in neither number, and 4 more were submitted. The excess is at most the number of pilots that started since that check. It happened again at 03:46 and 04:37. |
 | 12/28 05:08 | Longer run: passed, apart from the limit above. The 300 jobs of PanDA task 42978 finished at the first attempt with 20 events each, on 25 pilots, in 6 h 35 min. Their 600 files are registered in JLab Rucio. Submission was decided 1,036 times, at most 37 seconds apart. Two broken connections to the PanDA server and one late set of job statistics passed without effect. The canary job 7336717 finished at 01:21. |
-| 12/28 05:13 | The limit is corrected in commit `e53ed8db`: pilots that no longer wait in HTCondor count as running until the monitor has checked them. [check_v2_branch.py](patches/waiting-from-schedd/check_v2_branch.py) has the case; the previous commit fails it. The instance was restarted with the correction while no job was queued, and 300 further jobs were queued (PanDA task name ending `trial5`). |
+| 12/28 05:13 | The limit is corrected in commit `e53ed8db`: pilots that no longer wait in HTCondor count as running until the monitor has checked them. [check_v2_branch.py](patches/waiting-from-schedd/check_v2_branch.py) has the case; the previous commit fails it. The instance was restarted with the correction while no job was queued, and 300 further jobs were queued (PanDA task 42981). |
+| 12/28 09:41 | Limit with the correction: passed. The 300 jobs of PanDA task 42981 finished at the first attempt with 20 events each, on 25 pilots, in 4 h 27 min. Their 600 files are registered in JLab Rucio. After the 14 earlier pilots had fallen to 10 at 05:52 ET, no submission decision counted more than 10 pilots and none existed beyond 10. At 18 decisions 1 to 3 pilots had just started and were counted as running. Submission was decided 690 times, at most 36 seconds apart. |
 
 ## Conclusion
 
-Version 2 can do the work of osgsub01's Harvester. The 431 jobs of the four
-completed trial tasks finished at the first attempt. Submission resumed without
+Version 2 can do the work of osgsub01's Harvester. The 731 jobs of the five
+trial tasks finished at the first attempt. Submission resumed without
 a restart after a two-hour pause, after 15 minutes without an answer from
 HTCondor and after a broken connection. The other local patches of 0.7.5 are
 part of version 2.
