@@ -2,7 +2,7 @@
 
 Status: approved by Torre Wenaus and installed on 27 December 2026 (dialog, "go
 on the v2 trial."). The trial instance started at 13:37 ET. Results are recorded
-under Tests.
+under Tests, and what they mean for osgsub01 under Conclusion.
 
 Harvester version 2 (HSF/harvester#326, `2.0.0-rc1`) is a rewrite of the
 submission, monitoring and database code. It will replace the 0.7 series, on
@@ -40,7 +40,7 @@ jobs.
 
 | Part | Trial instance |
 |---|---|
-| Code | branch `waiting-from-schedd-v2` at commit `b7f647c2`, in its own Python 3.11 environment `/var/data/atlpan/harvester-v2/venv`, with HTCondor's Python library 25.0.17, the host's version |
+| Code | branch `waiting-from-schedd-v2` at commit `b7f647c2`, from 28 December 05:13 ET at `e53ed8db`, in its own Python 3.11 environment `/var/data/atlpan/harvester-v2/venv`, with HTCondor's Python library 25.0.17, the host's version |
 | Identity | harvester ID `BNL_osg_harvester_v2_trial`; PanDA adds a new instance at its first heartbeat |
 | Database | schema `HARVESTER_V2` in the MariaDB server on the host, with its own database user |
 | Service | `panda_harvester-v2-trial`, port 3335, logs in `/var/data/atlpan/harvester-v2/log`, with its own HTCondor configuration file |
@@ -130,6 +130,34 @@ running, the trial 10.
 | 12/27 20:47 | Ordinary work: passed. The 30 jobs of PanDA task 42975 finished at the first attempt with 20 events each, on 7 pilots. Their 60 files are registered in JLab Rucio, and the 30 reconstruction files were checked to be at EIC-XRD. Version 2 counted at most 10 pilots; HTCondor held 11 from 20:26, the pilot left out of the database at 18:42 included. |
 | 12/27 22:31 | The 100 jobs of PanDA task 42977, queued for the pause, finished at the first attempt with 20 events each, on 11 pilots, most of them while version 2 was stopped. Their 200 files are registered in JLab Rucio. |
 | 12/27 22:33 | 300 jobs (PanDA task 42978) were queued for a longer run without interruption. |
+| 12/28 00:20 | No trial pilot ran for 4 minutes, with 239 jobs queued. 5 pilots had been waiting since 22:33; OSG started them at 00:24. Version 2 kept the waiting number at its limit throughout. |
+| 12/28 01:56 | The limit of 10 pilots was exceeded: 14 existed, 10 of them running. This comes from `waitingWorkersConstraint` as first written. When 4 pilots started, HTCondor's waiting count fell at once, while the running count, taken from the database, rose only at the monitor's next check. The 4 pilots were in neither number, and 4 more were submitted. The excess is at most the number of pilots that started since that check. It happened again at 03:46 and 04:37. |
+| 12/28 05:08 | Longer run: passed, apart from the limit above. The 300 jobs of PanDA task 42978 finished at the first attempt with 20 events each, on 25 pilots, in 6 h 35 min. Their 600 files are registered in JLab Rucio. Submission was decided 1,036 times, at most 37 seconds apart. Two broken connections to the PanDA server and one late set of job statistics passed without effect. The canary job 7336717 finished at 01:21. |
+| 12/28 05:13 | The limit is corrected in commit `e53ed8db`: pilots that no longer wait in HTCondor count as running until the monitor has checked them. [check_v2_branch.py](patches/waiting-from-schedd/check_v2_branch.py) has the case; the previous commit fails it. The instance was restarted with the correction while no job was queued, and 300 further jobs were queued (PanDA task name ending `trial5`). |
+
+## Conclusion
+
+Version 2 can do the work of osgsub01's Harvester. The 431 jobs of the four
+completed trial tasks finished at the first attempt. Submission resumed without
+a restart after a two-hour pause, after 15 minutes without an answer from
+HTCondor and after a broken connection. The other local patches of 0.7.5 are
+part of version 2.
+
+Four points stand before a move:
+
+- **The waiting count.** Version 2 needs `waitingWorkersConstraint`, which is not
+  yet upstream. Without it 3 held pilots stopped their replacements for an hour,
+  and pilots that vanish from HTCondor would do so for up to 48 hours.
+- **Scale.** The trial had at most 14 pilots. Production had 600 waiting and
+  1,400 running on 28 December.
+- **Release.** The trial ran a release candidate, `2.0.0-rc1`.
+- **Restarts.** A restart during a submission can leave pilots outside the
+  database, as with 0.7.5. They still run jobs. A planned restart belongs
+  between two submissions.
+
+The recommendation is to keep osgsub01 on 0.7.5, which meets its waiting limit,
+until version 2 is released with the waiting count. The move would then begin
+with a part of the pilots of `BNL_OSG_PanDA_1`, to test the scale.
 
 ## Removal
 

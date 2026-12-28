@@ -161,6 +161,8 @@ db.refresh_cache("panda_queues.json", None, {q: {"status": "online", "corecount"
 JOBS = {
     "waiting": ("jobs", {"JobStatus": 1, "NumJobStarts": 0}),
     "running": ("jobs", {"JobStatus": 2, "NumJobStarts": 1, "JobStartDate": 1}),
+    # running in the schedd, still submitted in the database
+    "started": ("jobs", {"JobStatus": 2, "NumJobStarts": 1, "JobStartDate": 1}),
     "held": ("jobs", {"JobStatus": 5, "NumJobStarts": 0, "HoldReason": "Error from slot1: failed to transfer files"}),
     "ended": ("old", {"JobStatus": 4, "NumJobStarts": 1, "JobStartDate": 1, "ExitCode": 0}),
     "vanished": None,
@@ -261,11 +263,23 @@ check("schedd silent: the database's number for both", new_pilots(), (0, 0))
 populate(60, waiting=0, running=0)
 check("empty queue", new_pilots(), (full, full))
 
+print("\nPilots that started since the monitor's last check, with maxWorkers 2000")
+for queue in QUEUES:
+    mapper.get_queue(queue).maxWorkers = 2000
+populate(60, waiting=520, started=80, running=700)
+check("80 started, far from maxWorkers", new_pilots(), (0, 80))
+populate(60, waiting=520, started=80, running=1350)
+check("80 started, 1950 in all: only 50 more may exist", new_pilots(), (0, 50))
+populate(60, waiting=520, started=80, running=1400)
+check("80 started, 2000 in all: none", new_pilots(), (0, 0))
+for queue in QUEUES:
+    mapper.get_queue(queue).maxWorkers = 10000
+
 print("\nWhich number is replaced")
 
 
 def adjusted(slices, n_waiting):
-    """nQueue of each resource type and pilot type after the count, with n_waiting in the schedd (an exception is raised)."""
+    """nQueue, and what was added to nRunning, of each type after the count, with n_waiting in the schedd (an exception is raised)."""
 
     def count():
         if isinstance(n_waiting, Exception):
@@ -274,22 +288,23 @@ def adjusted(slices, n_waiting):
 
     per_rt = {}
     for (rt, pt), n in slices.items():
-        per_rt.setdefault(rt, {})[pt] = {"nQueue": n}
+        per_rt.setdefault(rt, {})[pt] = {"nQueue": n, "nRunning": 300}
     adjuster_only = worker_adjuster.WorkerAdjuster.__new__(worker_adjuster.WorkerAdjuster)
     adjuster_only.pluginFactory = types.SimpleNamespace(get_plugin=lambda conf: types.SimpleNamespace(count_waiting_workers=count))
     log = types.SimpleNamespace(debug=lambda m: None, error=lambda m: None)
     adjuster_only._set_n_queue_from_batch_system(types.SimpleNamespace(monitor={}), per_rt, "", log)
-    return {(rt, pt): val["nQueue"] for rt, pts in per_rt.items() for pt, val in pts.items()}
+    return {(rt, pt): (val["nQueue"], val["nRunning"] - 300) for rt, pts in per_rt.items() for pt, val in pts.items()}
 
 
 one, other, rc = ("ANY", "PR"), ("MCORE", "PR"), ("ANY", "RC")
-check("one type", adjusted({one: 1000}, 65), {one: 65})
-check("none waiting in the schedd", adjusted({one: 1000}, 0), {one: 0})
-check("a second type with none waiting", adjusted({one: 1000, rc: 0}, 65), {one: 65, rc: 0})
-check("two types waiting: unchanged", adjusted({one: 1000, other: 5}, 65), {one: 1000, other: 5})
-check("two types, none waiting: unchanged", adjusted({one: 0, other: 0}, 65), {one: 0, other: 0})
-check("option absent: unchanged", adjusted({one: 1000}, None), {one: 1000})
-check("schedd not read: unchanged", adjusted({one: 1000}, RuntimeError("silent")), {one: 1000})
+check("one type", adjusted({one: 1000}, 65), {one: (65, 935)})
+check("none waiting in the schedd", adjusted({one: 1000}, 0), {one: (0, 1000)})
+check("more in the schedd than in the database", adjusted({one: 60}, 65), {one: (65, 0)})
+check("a second type with none waiting", adjusted({one: 1000, rc: 0}, 65), {one: (65, 935), rc: (0, 0)})
+check("two types waiting: unchanged", adjusted({one: 1000, other: 5}, 65), {one: (1000, 0), other: (5, 0)})
+check("two types, none waiting: unchanged", adjusted({one: 0, other: 0}, 65), {one: (0, 0), other: (0, 0)})
+check("option absent: unchanged", adjusted({one: 1000}, None), {one: (1000, 0)})
+check("schedd not read: unchanged", adjusted({one: 1000}, RuntimeError("silent")), {one: (1000, 0)})
 
 print("\nSubmission hosts")
 good, bad = home / "good.json", home / "bad.json"
