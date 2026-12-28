@@ -124,6 +124,10 @@ running, the trial 10.
 | 12/27 18:48 to 19:03 | Failed query: passed. The relay was frozen for 15 minutes. Every query failed after 20 seconds; no pilot changed state and none was submitted. The waiting number came from the database in that time (7, with 3 held pilots). 2 waiting pilots were removed during the freeze. At the first decision after it, less than a second after the relay continued, HTCondor's count was used again and the 2 removed pilots were closed. |
 | 12/27 19:06 | Submission after a broken connection: passed. Submissions had failed at the relay's address since 19:03. The address files were replaced by the schedd's own; the next failure reopened the session with the new address and 2 pilots were submitted, 11 seconds after the change and without a restart. Queries recovered in the same way within 3 seconds when the relay was ended. |
 | 12/27 19:09 to 19:40 | Held pilots, without `waitingWorkersConstraint`: 3 pilots were on hold since 18:39, and 2 waiting pilots were removed at 19:10. Version 2 counted 5 waiting pilots, the 3 held ones included, and submitted none until 19:40:28, one hour after the hold (`heldTimeout`), when it removed the held pilots and submitted 3. With the option the replacements had been submitted within 1 second. |
+| 12/27 20:24 to 20:27 | 5 waiting pilots started within 3 minutes. Each decision after a start submitted the replacements within 20 seconds, and 5 pilots waited again at 20:26:38. |
+| 12/27 20:47 | Ordinary work: passed. The 30 jobs of PanDA task 42975 finished at the first attempt with 20 events each, on 7 pilots. Their 60 files are registered in JLab Rucio, and the 30 reconstruction files were checked to be at EIC-XRD. Version 2 counted at most 10 pilots; HTCondor held 11 from 20:26, the pilot left out of the database at 18:42 included. |
+| 12/27 20:20 | A canary job of the test queue (job 7319939) finished on pilot `67718.2`, the one left out of the database. The pilot then ran 4 of the 30 jobs. PanDA and the pilot do not depend on version 2's record of it. |
+| 12/27 20:28 | Pause: the processes were stopped for 2 hours, with 6 pilots running and 5 waiting. |
 
 ## Removal
 
