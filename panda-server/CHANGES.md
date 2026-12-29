@@ -20,8 +20,10 @@ Every change to the PanDA server and JEDI installation on `pandaserver01.sdcc.bn
   file, tested by a Rucio login, then moved into place at 19:38:29 ET. It
   expires 2026-12-29 19:37 ET. No service was restarted.
 - Verified: 842 production jobs finished by 19:39:38 ET with no DDM error.
-- **Open**: the renewal is not scheduled. Without it the server stops
-  completing jobs again after 2026-12-29 19:37 ET.
+- Closed 2026-12-29: the renewal is scheduled again. `/etc/cron.d/panda.cron`
+  is back, in a directory last changed 2026-12-27 22:08 ET. The proxy was
+  renewed on schedule at 08:08 ET on 2026-12-29 and is valid to 2027-01-02
+  08:08 ET.
 - The expired proxy is kept as `x509up_u1000.expired-20261225`. There is
   nothing to roll back to.
 
