@@ -4,6 +4,28 @@ Every change to the harvester `Perlmutter_test_1` and its configuration,
 newest first: the date, the role that made the change, what changed with its
 motivation, how it was verified, and the rollback copy.
 
+## 2026-12-29 13:20 ET: NERSC_Perlmutter_epic_es from premium to regular QOS
+
+- By: Claude swf-1, on Torre's order (2026-12-29 13:19 ET, swf-1 dialog:
+  "move us to regular").
+- Changed in `NERSC_Perlmutter_epic_es.slurm.template` only: `#SBATCH
+  --qos=premium` commented out, `#SBATCH --qos=regular` made active. The
+  template serves this queue alone. Node count, time limit and every other
+  setting unchanged.
+- Why: NERSC charges a premium job 2 node-hours for each one run, and 4 once
+  the project has used 20% of its allocation on premium. The m3763 balance
+  fell by about 2 for each node-hour run from late October to early December,
+  and by about 4 on 28 and 29 December. A regular job is charged 1.
+- Effect: nodes take longer to start. Workers of `NERSC_Perlmutter_epic`,
+  already under regular, waited a median of 45 minutes in December; this
+  queue's waited 2 minutes under premium. Jobs already running keep premium
+  to their end.
+- Verified: the template read back from NERSC separately shows regular as its
+  one active `--qos` line. The QOS of the first job submitted after the
+  change is not yet checked.
+- Backup: `NERSC_Perlmutter_epic_es.slurm.template-backup-20261229T182001Z`.
+  Rollback: `slurmqos.py set NERSC_Perlmutter_epic_es premium --apply`.
+
 ## 2026-11-15 23:40 ET: CA bundle trusts both the InCommon and the SSL.com chains
 
 - By: Claude swf-1, repairing a break its own change caused (the PanDA

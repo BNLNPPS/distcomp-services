@@ -52,6 +52,23 @@ also tries to carry the timestamps, which only the owner may set; that failure
 is expected and the read-back decides. The harvester rereads the file within
 minutes (its `qconf` check interval).
 
+## Slurm QOS
+
+The QOS a queue's jobs run under, which sets their charge and their priority,
+is the `#SBATCH --qos=` line of the queue's batch template (`templateFile` in
+the queue configuration). [slurmqos.py](slurmqos.py) reads and changes it with
+the same backup, in-place write and read-back:
+
+```
+slurmqos.py show NERSC_Perlmutter_epic_es
+slurmqos.py set NERSC_Perlmutter_epic_es regular --apply
+```
+
+A change applies to the next job submitted. NERSC's charge factors are at
+https://docs.nersc.gov/jobs/policy/.
+
+## Node count
+
 The production system, not the harvester, decides how much runs: the
 production feeder adds work, and the queue registry closes a queue at its
 allocation floor. In pull mode the harvester starts no more workers than there
