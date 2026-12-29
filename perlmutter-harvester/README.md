@@ -41,6 +41,7 @@ a restart.
 ```
 queueconfig.py show NERSC_Perlmutter_epic_es
 queueconfig.py set NERSC_Perlmutter_epic_es maxWorkers=1000 --apply
+queueconfig.py set NERSC_Perlmutter_epic_es submitter.nCoreFactor=1 --apply
 ```
 
 A change edits only the named settings in place (the file mixes tabs and
@@ -71,6 +72,11 @@ https://docs.nersc.gov/jobs/policy/.
 
 The production system, not the harvester, decides how much runs: the
 production feeder adds work, and the queue registry closes a queue at its
-allocation floor. In pull mode the harvester starts no more workers than there
-are activated jobs (`worker_adjuster.py`), so `maxWorkers` and
-`nQueueLimitWorker` are set high enough never to bind.
+allocation floor. In pull mode the harvester keeps at most as many workers
+waiting in Slurm as there are activated jobs divided by the submitter's
+`nCoreFactor`, and at least one while any job is activated
+(`worker_adjuster.py`). `nCoreFactor` therefore states how many jobs one worker
+serves: 1 on `NERSC_Perlmutter_epic_es`, where a job holds a whole node. A
+larger value there makes nodes wait in Slurm one after another. `maxWorkers`
+bounds the workers in all and `nQueueLimitWorker` those waiting; both are 5 on
+that queue.

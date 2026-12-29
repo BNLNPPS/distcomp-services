@@ -6,7 +6,8 @@ panda_queueconfig.json, through the NERSC IRI API (ACCESS.md).
     queueconfig.py set <queue> key=value [key=value ...]            # dry run
     queueconfig.py set <queue> key=value [key=value ...] --apply
 
-Values are JSON (`maxWorkers=1000`, `queueStatus="offline"`). A change copies
+Values are JSON (`maxWorkers=1000`, `queueStatus="offline"`). A setting inside a
+block of the queue is named with the block (`submitter.nCoreFactor=1`). A change copies
 the live file to panda_queueconfig.json-backup-<UTC stamp> beside it, uploads the
 edited file to a side name, copies that over the live file in place (the live
 file keeps its owner and mode), removes the side file, and reads the live file
@@ -103,13 +104,21 @@ def edit_text(text, queue, changes):
         if depth == 0:
             break
     block = text[i:end + 1]
-    for key, value in changes.items():
+    for name, value in changes.items():
+        key = name.rsplit('.', 1)[-1]
         found = re.findall(r'("' + re.escape(key) + r'"\s*:\s*)([^,\n}]+)', block)
         if len(found) != 1:
-            raise SystemExit(f'ERROR: {queue}: {key} is set {len(found)} times at its top level, not once')
+            raise SystemExit(f'ERROR: {queue}: {key} is set {len(found)} times, not once')
         block = re.sub(r'("' + re.escape(key) + r'"\s*:\s*)([^,\n}]+)',
                        lambda m: m.group(1) + json.dumps(value), block, count=1)
     return text[:i] + block + text[end + 1:]
+
+
+def setting(queue, name):
+    """The value of a setting named `key` or `block.key`."""
+    for part in name.split('.'):
+        queue = queue.get(part) if isinstance(queue, dict) else None
+    return queue
 
 
 def main():
@@ -134,12 +143,17 @@ def main():
     for item in args.settings:
         key, value = item.split('=', 1)
         changes[key] = json.loads(value)
-    print(json.dumps({k: {'from': queue.get(k), 'to': v} for k, v in changes.items()}))
+    print(json.dumps({k: {'from': setting(queue, k), 'to': v} for k, v in changes.items()}))
     if not args.apply:
         return
     new_text = edit_text(text, args.queue, changes)
     expected = json.loads(text)
-    expected[args.queue].update(changes)
+    for name, value in changes.items():
+        *blocks, key = name.split('.')
+        target = expected[args.queue]
+        for block in blocks:
+            target = target[block]
+        target[key] = value
     if json.loads(new_text) != expected:
         raise SystemExit('ERROR: the edit changes more than the settings named; nothing written')
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
@@ -162,9 +176,9 @@ def main():
     iri.remove(side)
     after = json.loads(iri.read(LIVE))
     after_stat = iri.stat(LIVE)
-    if any(after[args.queue].get(k) != v for k, v in changes.items()):
+    if any(setting(after[args.queue], k) != v for k, v in changes.items()):
         raise SystemExit(f'ERROR: the live file does not read the edit; restore from {backup}')
-    print(json.dumps({'backup': backup, 'queue': args.queue, 'now': {k: after[args.queue].get(k) for k in changes},
+    print(json.dumps({'backup': backup, 'queue': args.queue, 'now': {k: setting(after[args.queue], k) for k in changes},
                       'owner_mode_before': [before_stat.get(k) for k in ('uid', 'gid', 'mode')],
                       'owner_mode_after': [after_stat.get(k) for k in ('uid', 'gid', 'mode')]}))
 
