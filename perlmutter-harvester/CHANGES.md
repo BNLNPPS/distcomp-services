@@ -4,6 +4,24 @@ Every change to the harvester `Perlmutter_test_1` and its configuration,
 newest first: the date, the role that made the change, what changed with its
 motivation, how it was verified, and the rollback copy.
 
+## 2026-12-29 16:49 ET: NERSC_Perlmutter_epic_es to six workers, for a target of five nodes
+
+- By: Claude swf-1, on Torre's order (2026-12-29, swf-1 dialog: "yes, raise
+  it. but where we mention our target number, it is still 5, we use a strategy
+  to keep actual delivered throughput close to our target").
+- Changed in `panda_queueconfig.json`, queue `NERSC_Perlmutter_epic_es` only:
+  `maxWorkers` 5 to 6, `nQueueLimitWorker` 5 to 6. In SysConfig with it:
+  `front.queue.NERSC_Perlmutter_epic_es.nodes` and `comp.node_ceilings`, 5 to 6.
+- Why: a node waits about an hour on average under the regular QOS and a job
+  runs 3.6 hours, so five requests keep about 3.9 nodes running and six about
+  4.7. The sixth is a spare that usually waits in line. Six nodes run at once
+  when the waits are short.
+- Verified: worker 23037, the sixth, was submitted at 16:49:30 ET, with one
+  worker running and four waiting before it; owner and mode unchanged.
+- Backup: `panda_queueconfig.json-backup-20261229T214824Z`. Rollback:
+  `queueconfig.py set NERSC_Perlmutter_epic_es maxWorkers=5 nQueueLimitWorker=5
+  --apply`, and the two SysConfig keys back to 5.
+
 ## 2026-12-29 16:28 ET: NERSC_Perlmutter_epic_es nCoreFactor 256 to 1
 
 - By: Claude swf-1, on Torre's order (2026-12-29, swf-1 dialog: "yes, set it
