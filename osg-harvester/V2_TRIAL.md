@@ -146,8 +146,8 @@ part of version 2.
 
 Four points stand before a move:
 
-- **The waiting count.** Version 2 needs `waitingWorkersConstraint`, which is not
-  yet upstream. Without it 3 held pilots stopped their replacements for an hour,
+- **The waiting count.** Version 2 needs `waitingWorkersConstraint`, proposed
+  as HSF/harvester#329 on 29 December and not yet merged. Without it 3 held pilots stopped their replacements for an hour,
   and pilots that vanish from HTCondor would do so for up to 48 hours.
 - **Scale.** The trial had at most 14 pilots. Production had 600 waiting and
   1,400 running on 28 December.
