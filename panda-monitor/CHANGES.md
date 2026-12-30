@@ -17,6 +17,15 @@ python3 audit/nearest_commit.py /tmp/installed.json <panda-bigmon-core checkout>
 | `cachecontroller/settingscron.py` | site settings: `BASE_URL` the BNL monitor, the BNL filebrowser path, five days of logs | 2026-03-02 | site configuration, not for upstream |
 | `settings/config.py` | site settings | 2026-07-15 | site configuration, not for upstream |
 
+## 2026-12-30: index on the request log
+
+- By: Claude swf-1, on Torre Wenaus's order.
+- Why: before it serves a page, the monitor counts the sender's requests of the last hour in `doma_pandabigmon.all_requests_daily`. The table had an index on `id` only, so each count read all of it: 16 million rows, 4 GB. On 2026-12-30 two security scans, 18,842 requests from 13:37 to 15:20 ET and 2,694 from 14:17 ET, loaded the PanDA database so that the epicprod status refresh timed out five times between 14:19 and 15:09 ET. No production job failed in that time.
+- Changed: index `all_requests_daily_qtime_idx` on `qtime`, built at 17:19 ET with [sql/all_requests_daily_qtime_idx.sql](sql/all_requests_daily_qtime_idx.sql) on `pandadb01` without blocking writes, in 15 seconds; 312 MB. No change to the monitor's code or service.
+- Verified: the count for one sender takes 0.4 ms, before 1.25 s; for the busiest hour of the scan, 15 ms.
+- Upstream: a change to the Postgres schema of PanDAWMS/panda-database. The Oracle schema partitions the table by day. The pull request is not yet open.
+- Rollback: the `DROP INDEX` in the file's header.
+
 ## 2026-10-30: installed tree compared with upstream
 
 - By: Claude swf-1, read only. Of 815 installed files, 807 match commit `e01c8b82` exactly, more than any other commit of `main` that touched `core/`. The three files of the table differ from it; five dated backups and editor copies are the other files it does not have; none of its files is absent. Upstream `main` is 365 commits ahead, at 1.2.7 (2026-10-27). No local code change is outstanding: `libs/exlib.py` is fixed upstream and the other two are site settings.
