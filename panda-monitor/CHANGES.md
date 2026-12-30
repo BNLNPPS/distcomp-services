@@ -23,7 +23,7 @@ python3 audit/nearest_commit.py /tmp/installed.json <panda-bigmon-core checkout>
 - Why: before it serves a page, the monitor counts the sender's requests of the last hour in `doma_pandabigmon.all_requests_daily`. The table had an index on `id` only, so each count read all of it: 16 million rows, 4 GB. On 2026-12-30 two security scans, 18,842 requests from 13:37 to 15:20 ET and 2,694 from 14:17 ET, loaded the PanDA database so that the epicprod status refresh timed out five times between 14:19 and 15:09 ET. No production job failed in that time.
 - Changed: index `all_requests_daily_qtime_idx` on `qtime`, built at 17:19 ET with [sql/all_requests_daily_qtime_idx.sql](sql/all_requests_daily_qtime_idx.sql) on `pandadb01` without blocking writes, in 15 seconds; 312 MB. No change to the monitor's code or service.
 - Verified: the count for one sender takes 0.4 ms, before 1.25 s; for the busiest hour of the scan, 15 ms.
-- Upstream: a change to the Postgres schema of PanDAWMS/panda-database. The Oracle schema partitions the table by day. The pull request is not yet open.
+- Upstream: PanDAWMS/panda-database#161, open since 2026-12-30, adds the index to the Postgres schema and its 0.1.11 patch. The Oracle schema partitions the table by day.
 - Rollback: the `DROP INDEX` in the file's header.
 
 ## 2026-10-30: installed tree compared with upstream
