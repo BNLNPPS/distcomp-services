@@ -4,6 +4,24 @@ Every change to the harvester `Perlmutter_test_1` and its configuration,
 newest first: the date, the role that made the change, what changed with its
 motivation, how it was verified, and the rollback copy.
 
+## 2026-12-30 11:47 ET: NERSC_Perlmutter_epic_es to eleven workers, for a target of ten nodes
+
+- By: Claude swf-1, on Torre's order (2026-12-30, swf-1 dialog: "go to 10 now
+  at perl", "set it up to accept up to 10", "do the same 5/6 trick we did at 5
+  10/11").
+- Changed in `panda_queueconfig.json`, queue `NERSC_Perlmutter_epic_es` only:
+  `maxWorkers` 6 to 11, `nQueueLimitWorker` 6 to 11. In SysConfig with it:
+  `front.queue.NERSC_Perlmutter_epic_es.nodes` and `comp.node_ceilings`, 6 to
+  11. The values stood at 12 from 11:41 ET and at 10 from 11:45 ET.
+- Why: a target of ten nodes, with one more request in line as at five and six.
+- Verified: read back as 11 and 11 at 11:47 ET; owner and mode unchanged. The
+  queue had five activated jobs, so no further worker was submitted. Ten nodes
+  at once have not been run.
+- Backups: `panda_queueconfig.json-backup-20261230T164114Z` (at 6),
+  `-20261230T164523Z` (at 12), `-20261230T164638Z` (at 10). Rollback:
+  `queueconfig.py set NERSC_Perlmutter_epic_es maxWorkers=6 nQueueLimitWorker=6
+  --apply`, and the two SysConfig keys back to 6.
+
 ## 2026-12-29 16:49 ET: NERSC_Perlmutter_epic_es to six workers, for a target of five nodes
 
 - By: Claude swf-1, on Torre's order (2026-12-29, swf-1 dialog: "yes, raise

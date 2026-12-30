@@ -78,6 +78,6 @@ waiting in Slurm as there are activated jobs divided by the submitter's
 (`worker_adjuster.py`). `nCoreFactor` therefore states how many jobs one worker
 serves: 1 on `NERSC_Perlmutter_epic_es`, where a job holds a whole node. A
 larger value there makes nodes wait in Slurm one after another. `maxWorkers`
-bounds the workers in all and `nQueueLimitWorker` those waiting; both are 6 on
-that queue, for a production target of five nodes with one more request in
+bounds the workers in all and `nQueueLimitWorker` those waiting; both are 11 on
+that queue, for a production target of ten nodes with one more request in
 line.
