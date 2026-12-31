@@ -21,6 +21,14 @@ Since 2026-10-02 `UM_GREX_PanDA_1` and `BNL_OSG_EPIC_PROD_1` run the pilot publi
 | epic: payload event counts and declared metrics lifted into the job record | `epic-nevents-from-report` | epic4, epic5 | merged, PanDAWMS/pilot3#217 |
 | epic: payload job report errors lifted into the job record | `epic-jobreport-lift` | epic4, epic5 | merged, PanDAWMS/pilot3#212 |
 
+## 2026-12-31: the npps0 pilot carries the Event Service changes
+
+- By: Claude swf-1, on Torre's order.
+- `BNL_NPPS_GPU`, the pilot and payload test queue on npps0, runs archive `8f6f6010…` from the pass of 08:10 ET: the published epic5 pilot (`pilot3-3.14.3.3-epic5.tar.gz`, `43a5c438…`), which it ran since 2026-10-02, with the patches of swf-epicprod `scripts/build-native-es-batch.py`, as the OSG production pilot carries them. The pass script sets the batch channel as Perlmutter's launcher does (swf-epicprod `docs/NPPS0_WORKER.md`, The pilot).
+- The Event Service patches act on Event Service jobs only.
+- Upstream: no change beyond those of the table above.
+- Rollback: on npps0, rename `~wenaus/npps0-config/pilot3.tar.gz.pre-esbatch-20261231` to `pilot3.tar.gz`.
+
 ## 2026-12-25: the OSG production pilot carries the Event Service changes
 
 - `BNL_OSG_PanDA_1` runs archive `afef53c4…` (runtime `native-osg-epic5-es-a478c31`) from 00:37 ET: the epic5 direct pilot it ran since 2026-12-08 (`5f5eb1d6…`) with the patches of swf-epicprod `scripts/build-native-es-batch.py`, the ones the Perlmutter and Google batch pilots carry. It holds two changes of 24 December 2026 that the Perlmutter and Google runtimes, built earlier, do not have: the pilot's periodic upload step sends every unit's report where it dropped some after four passes, and reports go at once by default (those two launchers set that route themselves); and on SIGTERM the pilot signals the node harness (`es_batch.stop_harness`), so a removed pilot's job registers nothing after PanDA has returned its ranges (at NERSC the batch system signals every process).
